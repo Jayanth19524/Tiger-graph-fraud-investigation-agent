@@ -107,7 +107,7 @@ SAY = C=; B=; D=; G=; Y=; RD=; R=; \
 .PHONY: help status install env db features cms facts chunks ids load algos install-queries describe \
         corpus embed vectors replay sheet engine-drafts bench bench-one bench-free promote validate ui mock-run \
         test test-data test-live lint lint-gsql lint-contracts fmt keepalive awake rebuild demo-warm clean \
-        clear-writebacks rerun-live
+        clear-writebacks rerun-live demo
 
 ##@ Start here
 help: ## this list, grouped by build stage (the default target)
@@ -318,6 +318,19 @@ mock-run: ## runs/mock/ from cases/*.json (or the sample HHG-014) so the UI work
 	$(PY) -m ops.make_mock_run --answers cases --run-id mock
 
 demo-warm: awake keepalive ## wake the workspace and keep it awake for the recording
+
+demo: ## live fraud demo: audience form on :8502 + agent worker + Mission Control on :8501
+	@$(SAY) banner "demo" "form → http://localhost:8502   mission control → http://localhost:8501"
+	uv run uvicorn demo.injector:app --host 0.0.0.0 --port 8502 --log-level warning &
+	uv run python -m demo.agent_worker &
+	@$(PY) -c "\
+import socket, qrcode; \
+ip = socket.gethostbyname(socket.gethostname()); \
+qr = qrcode.QRCode(border=1); \
+qr.add_data(f'http://{ip}:8502'); \
+qr.print_ascii(tty=True); \
+print(f'  audience URL: http://{ip}:8502')" 2>/dev/null || true
+	uv run streamlit run ui/app.py --server.port 8501 --server.headless true
 
 ##@ Quality
 test: ## unit tests (no network; data-backed tests skip when data/hhgoa.duckdb / the facts DB are absent)
