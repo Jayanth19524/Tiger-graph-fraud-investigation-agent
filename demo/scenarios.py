@@ -79,6 +79,8 @@ SCENARIOS: list[Scenario] = [
     ),
 ]
 
+_BY_ID: dict[str, Scenario] = {s.id: s for s in SCENARIOS}
+
 
 def pick_scenario(merchant: str, amount_usd: float) -> Scenario:
     """Deterministically pick a scenario from merchant + amount.
@@ -92,14 +94,14 @@ def pick_scenario(merchant: str, amount_usd: float) -> Scenario:
     """
     m = merchant.lower()
     if "crypto" in m:
-        return SCENARIOS[0] if amount_usd >= 500 else SCENARIOS[1]
+        return _BY_ID["burst"] if amount_usd >= 500 else _BY_ID["device_ring"]
     if "wire" in m:
-        return SCENARIOS[2]
+        return _BY_ID["identity_theft"]
     if "atm" in m:
-        return SCENARIOS[3]
+        return _BY_ID["money_mule"]
     if amount_usd > 500:
-        return SCENARIOS[0]
-    return SCENARIOS[4]
+        return _BY_ID["burst"]
+    return _BY_ID["legitimate"]
 
 
 def personalise(scenario: Scenario, name: str, amount: float, card_last4: str) -> dict:
@@ -108,7 +110,7 @@ def personalise(scenario: Scenario, name: str, amount: float, card_last4: str) -
         "scenario_id": scenario.id,
         "display_name": name,
         "amount_usd": amount,
-        "card_display": f"****-****-****{card_last4}",
+        "card_display": f"****-****-****-{card_last4}",
         "pattern": scenario.pattern,
         "verdict": scenario.verdict,
         "exposure_usd": scenario.exposure_usd,

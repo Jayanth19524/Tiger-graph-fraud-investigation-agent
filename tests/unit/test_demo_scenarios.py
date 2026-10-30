@@ -54,7 +54,7 @@ def test_personalise_embeds_name_in_headline():
 def test_personalise_masks_card():
     s = pick_scenario("Gas Station", 10.0)
     result = personalise(s, "Charlie", 10.0, "9999")
-    assert "****9999" in result["card_display"]
+    assert result["card_display"] == "****-****-****-9999"
 
 
 def test_all_scenarios_have_graph_nodes():
