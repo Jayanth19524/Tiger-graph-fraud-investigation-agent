@@ -61,6 +61,11 @@ def load_case_pack(path: Path) -> list[CaseContext]:
     if p.exists():
         with p.open(encoding="utf-8", newline="") as fh:
             raw_rows = list(csv.DictReader(fh))
+        if p == SETTINGS.case_pack_csv and not any(str(r.get("case_id", "")).startswith("HHF-") for r in raw_rows):
+            r2_pack = SETTINGS.data_dir / "raw" / "round2" / "case_pack_final.csv"
+            if r2_pack.exists():
+                with r2_pack.open(encoding="utf-8", newline="") as fh:
+                    raw_rows.extend(list(csv.DictReader(fh)))
     elif p == SETTINGS.case_pack_csv:
         import io
 

@@ -202,6 +202,9 @@ env: ## print the effective config as KEY=value (secrets masked); `make status` 
 awake: ## wake the Savanna workspace (retries 502/503 up to 4 min) and print the version
 	$(PY) -m ops.keep_alive --once
 
+snapshot: ## record vertex/edge counts of the live graph with a timestamp in logs/graph_snapshots.jsonl and diff against the last one
+	$(PY) -m ops.graph_snapshot
+
 keepalive: ## ping an installed query every 3 min (benchmark / demo recording); Ctrl-C to stop
 	$(PY) -m ops.keep_alive
 

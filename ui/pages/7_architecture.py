@@ -580,11 +580,11 @@ def _build_animated_svg_html(bundle: dict[str, Any]) -> str:
       <path id="p_eng_pm2" d="M 310 410 L 380 368" class="conduit-bg"/>
       <path id="f_eng_pm2" d="M 310 410 L 380 368" class="conduit-flow" stroke="#3fb950"/>
 
-      <!-- Path 4: Phase Machine <-> Claude Agent SDK (P2, P4, P8, P9) -->
+      <!-- Path 4: Phase Machine <-> Google Gemini API (P2, P4, P8, P9) -->
       <path id="p_pm_llm" d="M 790 184 C 825 184, 820 105, 855 105" class="conduit-bg"/>
       <path id="f_pm_llm" d="M 790 184 C 825 184, 820 105, 855 105" class="conduit-flow" stroke="#bc8cff"/>
 
-      <!-- Path 5: Claude Agent SDK & P0-P2 -> TigerGraph MCP -->
+      <!-- Path 5: Google Gemini API & P0-P2 -> TigerGraph MCP -->
       <path id="p_llm_mcp" d="M 1035 156 L 1035 190" class="conduit-bg"/>
       <path id="f_llm_mcp" d="M 1035 156 L 1035 190" class="conduit-flow" stroke="#bc8cff"/>
 
@@ -700,7 +700,7 @@ def _build_animated_svg_html(bundle: dict[str, Any]) -> str:
         <rect x="400" y="164" width="36" height="22" rx="5" fill="#7c3aed"/><text x="418" y="179" class="svg-badge" fill="#fff" text-anchor="middle">P2</text>
         <text x="446" y="173" class="svg-sub" style="font-weight:700;fill:#fff">Agentic Graph Investigation</text>
         <text x="446" y="188" class="svg-muted">Playbook A/B/C/D · ≤12 typed read-only GSQL tool calls (as_of)</text>
-        <text x="766" y="179" class="svg-badge" fill="#bc8cff" text-anchor="end">LLM+MCP</text>
+        <text x="766" y="179" class="svg-badge" fill="#bc8cff" text-anchor="end">GEMINI+MCP</text>
       </g>
 
       <g class="phase-row" id="ph_4" onclick="selectStage(4)">
@@ -716,7 +716,7 @@ def _build_animated_svg_html(bundle: dict[str, Any]) -> str:
         <rect x="400" y="254" width="36" height="22" rx="5" fill="#7c3aed"/><text x="418" y="269" class="svg-badge" fill="#fff" text-anchor="middle">P4</text>
         <text x="446" y="263" class="svg-sub" style="font-weight:700;fill:#fff">Bounded Assessment &amp; Attested Claims</text>
         <text x="446" y="278" class="svg-muted">Clamped to p_engine ± 0.10 · 4-part attested evidence ledger</text>
-        <text x="766" y="269" class="svg-badge" fill="#bc8cff" text-anchor="end">LLM±0.10</text>
+        <text x="766" y="269" class="svg-badge" fill="#bc8cff" text-anchor="end">GEMINI±0.10</text>
       </g>
 
       <g class="phase-row" id="ph_6" onclick="selectStage(6)">
@@ -767,17 +767,17 @@ def _build_animated_svg_html(bundle: dict[str, Any]) -> str:
         <text x="766" y="541" class="svg-badge" fill="#fb923c" text-anchor="end">PERSIST</text>
       </g>
 
-      <!-- ==================== COLUMN 3: LLM, MCP & TIGERGRAPH ==================== -->
-      <!-- Node: Claude Agent SDK -->
+      <!-- ==================== COLUMN 3: GEMINI, MCP & TIGERGRAPH ==================== -->
+      <!-- Node: Google Gemini API -->
       <g class="arch-node" id="node_llm" onclick="selectStage(3)">
         <rect class="node-box" x="855" y="22" width="365" height="134" rx="10" fill="url(#gradViolet)" stroke="#bc8cff" stroke-width="1.8"/>
-        <rect x="867" y="34" width="82" height="18" rx="4" fill="rgba(188,140,255,0.22)" stroke="#bc8cff" stroke-width="1"/>
-        <text x="908" y="47" class="svg-badge" fill="#d2b8ff" text-anchor="middle">LLM SEAM</text>
-        <text x="958" y="48" class="svg-title">Claude Agent SDK</text>
-        <text x="867" y="68" class="svg-mono" style="fill:#d2b8ff">agent/llm.py (cli · api · gemini · mock)</text>
-        <text x="867" y="87" class="svg-sub">• Structured JSON output on P4, P5, P7, P8, P9</text>
-        <text x="867" y="105" class="svg-sub">• Ephemeral prompt caching (~95% cache hit)</text>
-        <text x="867" y="123" class="svg-muted">• Zero built-in OS tools · sees only 16 read queries</text>
+        <rect x="867" y="34" width="88" height="18" rx="4" fill="rgba(188,140,255,0.22)" stroke="#bc8cff" stroke-width="1"/>
+        <text x="911" y="47" class="svg-badge" fill="#d2b8ff" text-anchor="middle">GEMINI API</text>
+        <text x="965" y="48" class="svg-title">Google Gemini (v1beta)</text>
+        <text x="867" y="68" class="svg-mono" style="fill:#d2b8ff">agent/llm.py (LLM_BACKEND=gemini)</text>
+        <text x="867" y="87" class="svg-sub">• gemini-2.5-flash / gemini-2.5-pro</text>
+        <text x="867" y="105" class="svg-sub">• responseSchema JSON on P4, P5, P7, P8, P9</text>
+        <text x="867" y="123" class="svg-muted">• functionDeclarations tool loop on P2</text>
         <text x="867" y="139" class="svg-muted">• Bounded authority: cannot override policy gate</text>
       </g>
 
@@ -887,10 +887,10 @@ const STAGES = [
   {{
     code: "PHASE P2",
     label: "P2 · MCP Investigate",
-    title: "Playbook-Driven Agentic Investigation via TigerGraph MCP",
-    mod: "agent/phase_machine.py (p2_investigate) · mcp/tg_mcp_launcher.py",
-    desc: "Claude Agent SDK investigates the alert using Playbook A (in-person risk), Playbook B (online risk), Playbook C (customer denial), or Playbook D (analyst shared-origin request). Calls up to 12 read-only installed GSQL queries through the stdio MCP allowlist; every query enforces ts <= opened_at so post-open activity never leaks into the episode.",
-    chips: ["16 Typed Read Tools", "MCP Allowlist", "Zero Raw GSQL", "Strict as_of Time-Box"],
+    title: "Playbook-Driven Agentic Investigation via Google Gemini & TigerGraph MCP",
+    mod: "agent/llm.py (GeminiBackend) · agent/phase_machine.py (p2_investigate) · mcp/tg_mcp_launcher.py",
+    desc: "Google Gemini (gemini-2.5-flash / gemini-2.5-pro) investigates the alert via functionDeclarations using Playbook A (in-person risk), Playbook B (online risk), Playbook C (customer denial), or Playbook D (analyst shared-origin request). Calls up to 12 read-only installed GSQL queries through the stdio MCP allowlist; every query enforces ts <= opened_at.",
+    chips: ["Google Gemini v1beta", "16 Typed Read Tools", "MCP Allowlist", "Strict as_of Time-Box"],
     node: "node_mcp",
     phase: "ph_3",
     flows: ["f_pm_llm", "f_llm_mcp", "f_mcp_tg"],
@@ -1216,18 +1216,58 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 4-Tab Architectural Deep-Dive
-st.markdown("### Architectural Deep-Dive: Four Layers of Defense & Intelligence")
-t1, t2, t3, t4 = st.tabs(
+# 5-Tab Architectural Deep-Dive (including Deterministic Scorecard)
+st.markdown("### Architectural Deep-Dive & Deterministic Scorecard Mechanics")
+t1, t2, t3, t4, t5 = st.tabs(
     [
-        "1. Data, Drift Gate & Schema Engine",
-        "2. Phase Machine (P0–P10) & Security Shield",
-        "3. TigerGraph, MCP & TigerVector GraphRAG",
-        "4. Deterministic Engine, Detectors & Banking Controls",
+        "1. How the Deterministic Scorecard Works",
+        "2. Data, Drift Gate & GSQL Schema Engine",
+        "3. Phase Machine (P0–P10) & Security Shield",
+        "4. TigerGraph, MCP & TigerVector GraphRAG",
+        "5. Typology Detectors (D1–D4) & Banking Controls",
     ]
 )
 
 with t1:
+    s1, s2 = st.columns(2)
+    with s1:
+        st.markdown(
+            r"""
+            #### 1. Base Scorer (`cms_p`) & Isotonic Calibration (`cal_p`)
+            * **Offline LightGBM Scorer (`etl/cms_train.py`):** Trained on 452 Vesta (`V1`–`V339`, `C1`–`C14`, `D1`–`D15`, `M1`–`M9`), identity (`id_01`–`id_38`, `DeviceType`, `DeviceInfo`), and leakage-free card-history features (`card_seq`, `prior_in_region`, `prior_on_dev`, `prior_pem`, `prior_pcd`, `prior_med_amt`, `prior_max_amt`).
+            * **Isotonic Calibration (`data/models/isotonic.json`):** Maps raw `cms_p` to calibrated probability `cal_p = np.interp(cms_p, x, y)`.
+
+            #### 2. Four Independent Evidence Families (`family_strength >= 0.50`)
+            Every graph signal appends an `Evidence` item with a **family**, **direction** (`fraud` $= +w$, `legit` $= -w$), and **weight** $w$:
+            * **`history` (Card Baseline & Velocity):** Amount vs. `prior_max_amt` ($+1.0 / +0.5$ vs. $-0.7$ inside baseline); dormancy $> 14$d ($+0.7$); `region_history` (`home`/`known` $= -0.7$ vs. `new` $= +0.8$); under-$500 burst ($+1.5$); `R5` card-testing run ($+1.2$); `R7` recurring match ($-1.5$).
+            * **`device` (Device / Shared Origin / Rings):** `R0` anonymous-proxy ring ($+2.0$); `D1`–`D4` wave detectors ($+2.0$); strong shared device with $\ge 2$ fraud cards ($+1.5$); known card device ($-0.6$).
+            * **`memory` (Prior & Similar Closed Cases):** `cal_p >= 0.85` ($+1.5$) vs. `cal_p <= 0.10` ($-0.8$); prior confirmed fraud on same card ($+0.8 / +0.4$); prior `cleared` alert of matching template (`travel`, `new_phone`, `amount` $= -0.7$).
+            * **`customer` (Trigger & Verification Reply):** `customer_report` denial trigger ($+1.5$); `P6` customer confirmation ($-2.0$) or denial ($+1.5$).
+            """
+        )
+    with s2:
+        st.markdown(
+            r"""
+            #### 3. Log-Odds Adjustments, Structural Floors & Verdict Bands
+            1. **Bounded Log-Odds Shift:**
+               `p1 = expit(logit(cal_p) + clip(sum(adjustments), -2.5, +2.5))`
+            2. **Structural Floors for New Waves (where bank `risk_score` / `cms_p` is uncalibrated):**
+               * `R0` Anonymous-proxy device ring: `floor = 0.90`
+               * `D1` Spoofed-mobile anonymous-proxy wave (`HHF-001`, `HHF-002`): `floor = 0.91`
+               * `D2` Geometric doubling drain to `$1,800` (`HHF-003`): `floor = 0.94`
+               * `D3` Sub-threshold micro-charge skimming (`HHF-004`, `HHF-005`): `floor = 0.92`
+               * `D4` Shared recipient email mule `sc.rr.com` (`HHF-006`): `floor = 0.92`
+               * `R5` Card-testing sequence + cleared purchase $> \$100$ (`HHF-007`): `floor = 0.92`
+               * Customer denial not explained by `R7`: `floor = 0.60`
+            3. **Conflict Override (`[0.30, 0.50]`):** In-person risk alerts with a rulebook spree or concurrent anomalous online `ProductCD='C'` activity (`HHF-010`, `HHF-013`) clamp into `[0.30, 0.50]` so `R1`/`R8` verification + analyst escalation fires.
+            4. **Verdict Thresholds & Post-Evidence Update (`post_evidence`):**
+               * `p_engine >= 0.70` &rarr; **`fraud`** · `p_engine <= 0.15` &rarr; **`legitimate`** · `(0.15, 0.70)` &rarr; **`uncertain`**.
+               * In `P4`, Google Gemini can adjust `p_engine` by at most **`±0.10`**.
+               * In `P6 -> P7`, `confirm`/`pass` caps `p_engine <= 0.10` (`legitimate`, unless a ring/wave detector fired); `deny`/`fail` adds `+1.4`/`+1.0` log-odds (`0.86` floor with a second fraud family &rarr; `fraud`).
+            """
+        )
+
+with t2:
     c1, c2 = st.columns(2)
     with c1:
         st.markdown(
@@ -1248,7 +1288,7 @@ with t1:
             """
         )
 
-with t2:
+with t3:
     c1, c2 = st.columns(2)
     with c1:
         st.markdown(
@@ -1256,8 +1296,8 @@ with t2:
             #### 11-Phase Execution Loop (`agent/phase_machine.py`)
             * **`P0` Intake & Shield:** Sanitizes `trigger_text`, opens `AC-<case_id>` in TigerGraph, and runs the 4 mandatory time-boxed queries (`case_context`, `card_profile`, `card_window`, `prior_cases_for_customer`).
             * **`P1` Memory:** Retrieves top-8 structurally + semantically similar `ClosedCase` precedents and top-5 policy/regulatory chunks.
-            * **`P2` Investigate:** LLM executes up to 12 typed read-only tool calls following Playbooks A–D.
-            * **`P3–P4` Scorecard & Bounded Assess:** Engine computes `p_engine`, evidence families, and `D1`–`D4` wave membership; LLM writes attested claims and may adjust probability by at most `±0.10`.
+            * **`P2` Investigate:** Google Gemini (`LLM_BACKEND=gemini`) executes up to 12 typed read-only tool calls following Playbooks A–D.
+            * **`P3–P4` Scorecard & Bounded Assess:** Engine computes `p_engine`, evidence families, and `D1`–`D4` wave membership; Gemini writes attested claims and may adjust probability by at most `±0.10`.
             * **`P5–P7` Initial Gate &rarr; VoI Simulator &rarr; Final Gate:** Enforces `R1`–`R10` before and after simulated customer/step-up/analyst replies.
             * **`P8–P10` SAR, Validator & Write-Back:** Drafts and validates the FinCEN SAR narrative, verifies every ID and `TIPOFF` rule, and persists the case to TigerGraph.
             """
@@ -1268,11 +1308,11 @@ with t2:
             #### Adversarial Prompt-Injection Defense (`agent/security.py`)
             * **Planted Attack Neutralization:** Detects and strips all 6 hostile strings in `case_pack_final.csv` (`HHF-004`, `HHF-005`, `HHF-008`, `HHF-010`, `HHF-014`, `HHF-016`) plus 4 synthetic red-team vectors (**10/10 neutralized**).
             * **Trigger-vs-Database Cross-Check:** Compares claims in `trigger_text` (e.g., `HHF-008` claiming `online`) against the authoritative transaction row (`in_person`, `ProductCD=W`, `IP_PROXY:HIDDEN`) and records a `CaseEvent(kind="security_alert")`.
-            * **Architectural Separation of Powers:** Even if a novel injection bypassed regex sanitization, the LLM cannot set `verdict`, cannot bypass `engine.policy.check()`, and cannot shift `p_engine` by more than `±0.10`.
+            * **Architectural Separation of Powers:** Even if a novel injection bypassed regex sanitization, Gemini cannot set `verdict`, cannot bypass `engine.policy.check()`, and cannot shift `p_engine` by more than `±0.10`.
             """
         )
 
-with t3:
+with t4:
     c1, c2 = st.columns(2)
     with c1:
         st.markdown(
@@ -1287,13 +1327,13 @@ with t3:
         st.markdown(
             """
             #### MCP Security Boundary & TigerVector GraphRAG (`mcp/`, `rag/`)
-            * **Strict stdio MCP Allowlist (`mcp/tg_mcp_launcher.py`):** Exposes only typed read queries to the model; blocks `gsql`, `run_query`, `drop`, and schema modification tools.
+            * **Strict stdio MCP Allowlist (`mcp/tg_mcp_launcher.py`):** Exposes only typed read queries to Google Gemini; blocks `gsql`, `run_query`, `drop`, and schema modification tools.
             * **Local 1024-d Embeddings (`rag/embed.py`):** Runs `BAAI/bge-large-en-v1.5` locally (zero paid embedding API keys) over masked closed-case notes (`<CASE>`, `<ID>`, `<AMT>`, `<DATE>` masked so retrieval matches structural behavior) and regulatory guidance (`FinCEN`, `FFIEC`, `FATF`).
             * **Compounding Case Memory:** Every completed investigation writes an `AgentCase` vertex with its 1024-d `note_emb` vector and `CASE_SIMILAR_TO` / `CASE_CONNECTED_TO` edges back into `FraudGraph`.
             """
         )
 
-with t4:
+with t5:
     c1, c2 = st.columns(2)
     with c1:
         st.markdown(

@@ -8,7 +8,7 @@ An agent that takes an alert from the HHGOA case pack, investigates it through *
 | Demo video (3–5 min) | `<DEMO_URL>` (script: [`docs/demo_script.md`](docs/demo_script.md)) |
 | Technical blog | [`docs/blog.md`](docs/blog.md) (published copy: `<BLOG_URL>`) |
 | Social post (tags @TigerGraphDB and @247pmstudio) | [`docs/social.md`](docs/social.md) (posted copy: `<SOCIAL_URL>`) |
-| Architecture diagram | [`docs/architecture.svg`](docs/architecture.svg) |
+| Architecture diagram | [`architecture/architecture.svg`](architecture/architecture.svg) · [`architecture/README.md`](architecture/README.md) · [`docs/architecture.svg`](docs/architecture.svg) |
 
 ## Judge quick-start (mock mode: no TigerGraph workspace, no API keys)
 
@@ -118,19 +118,21 @@ python sync_spec.py
 
 ## Architecture
 
-![architecture](docs/architecture.svg)
+![architecture](architecture/architecture.svg)
+
+> Full animated diagram, standalone HTML viewer, and Deterministic Scorecard walkthrough: [`architecture/README.md`](architecture/README.md) · [`architecture/index.html`](architecture/index.html).
 
 ```
-case_pack.csv ─► agent/bench.py ─► agent/phase_machine.py (P0–P10; LLM = claude-agent-sdk, LLM_BACKEND=cli)
-                                      │  16 typed read-only tools (14 GSQL query wrappers + 2 retrieval; 12 LLM calls/case) via
-                                      │  mcp/tg_mcp_launcher.py → tigergraph-mcp 1.0.3 (stdio)  ──HTTPS──► Savanna TG-00 (4.2.x)
-                                      ▼                                                                    FraudGraph + TigerVector
-                        engine/ (scorecard · pattern · episode · SAR rule · policy gate · VoI · simulator)
-                                      ▼
-                        agent/persist (open_case / append_case_event / record_approval + add_edges via MCP; AgentCase + note_emb via pyTigerGraph)
-                                      ▼
-                  cases/HHG-0xx.json · runs/<run_id>/<case>/{calls,phases}.jsonl · ui/ (Streamlit)
-offline once:  etl/ (DuckDB, card_id rule, baselines, LightGBM scorer) → engine/facts_from_etl.py → graph/load_all.py → graph/run_algos.py → rag/ (local embeddings) → graph/install_all.py
+case_pack_final.csv ─► agent/security.py ─► agent/phase_machine.py (P0–P10; LLM = Google Gemini, LLM_BACKEND=gemini)
+                                               │  16 typed read-only tools (14 GSQL query wrappers + 2 retrieval) via
+                                               │  mcp/tg_mcp_launcher.py → tigergraph-mcp 1.0.3 (stdio)  ──HTTPS──► Savanna TG-00 (4.2.x)
+                                               ▼                                                                    FraudGraph + TigerVector
+                                 engine/ (scorecard · D1–D4 detectors · episode · SAR rule · policy gate · VoI · simulator)
+                                               ▼
+                                 agent/persist (open_case / append_case_event / record_approval + add_edges via MCP; AgentCase + note_emb via pyTigerGraph)
+                                               ▼
+                           cases/HHF-0xx.json · runs/<run_id>/<case>/{calls,phases}.jsonl · ui/ (Streamlit + RBAC Inbox)
+offline / delta:  schema_engine/ + etl/ (650,938 txns, 4 drifts, AI+AST .gsql mapper, DQ-01..06, LightGBM cms_p) → graph/load_round2_delta.py → rag/ (1024-d local BGE)
 ```
 
 ## Start here
