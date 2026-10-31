@@ -1,0 +1,177 @@
+{
+  "case_id": "HHF-017",
+  "case": {
+    "status": "open",
+    "verdict": "uncertain",
+    "fraud_probability": 0.2,
+    "pattern": "card_not_present_fraud",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3638829"
+    ],
+    "first_suspicious_txn_id": "3638829",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 43.92,
+    "evidence": [
+      {
+        "claim": "The flagged transaction 3638829 is a $43.92 online purchase (product H) billed to region 299.0 with recipient email domain yahoo.com at 2017-01-01 00:02:06.",
+        "source": "graph",
+        "ref": "query:case_context(t=3638829, as_of=2017-01-01 02:02:06)",
+        "entity_ids": [
+          "3638829"
+        ]
+      },
+      {
+        "claim": "This transaction has no identity record (has_identity=false, device_id=null), so the device is unknown rather than new, and card_testing_check found zero small-value members among the card's 21-member chain with no qualifying run, so the R5 card-testing shape does not apply.",
+        "source": "graph",
+        "ref": "query:card_testing_check(c=C08842-K2, as_of=2017-01-01 02:02:06, small=5, window_min=60, min_n=3, big=100, lookahead_h=48)",
+        "entity_ids": [
+          "3638829",
+          "C08842-K2"
+        ]
+      },
+      {
+        "claim": "under_threshold_burst found 0 qualifying bursts and 0 lookalike cards for this card as of opening, ruling out the just-under-$500 burst shape.",
+        "source": "graph",
+        "ref": "query:under_threshold_burst(c=C08842-K2, as_of=2017-01-01 02:02:06)",
+        "entity_ids": [
+          "C08842-K2"
+        ]
+      },
+      {
+        "claim": "shared_origin_scan over the 30 days before opening found 7 device profiles, 5 recipient-email domains and 14 billing regions on this card, every one showing 0 fraud cases, so no shared-origin (R6) signal supports this specific activity.",
+        "source": "graph",
+        "ref": "query:shared_origin_scan(c=C08842-K2, as_of=2017-01-01 02:02:06, days=30)",
+        "entity_ids": [
+          "C08842-K2"
+        ]
+      },
+      {
+        "claim": "region_history shows billing region 299.0 is the card's home/modal region with 332 prior transactions over 139 days (share 0.4256) and an explicit 'home' hint, so this is not out-of-region use.",
+        "source": "graph",
+        "ref": "query:region_history(c=C08842-K2, addr1=299.0, as_of=2017-01-01 00:02:05)",
+        "entity_ids": [
+          "C08842-K2"
+        ]
+      },
+      {
+        "claim": "prior_cases_for_customer lists 8 confirmed-fraud closed cases on this card between 2016-07-31 and 2016-10-14 (account_takeover: CC-1496, CC-3242, CC-4809; card_not_present_fraud: CC-2978, CC-4281; out_of_region_use: CC-3378, CC-3715, CC-3815), including two prior card_not_present_fraud cases on the same online channel as this transaction.",
+        "source": "graph",
+        "ref": "query:prior_cases_for_customer(cu=C08842, as_of=2017-01-01 02:02:06)",
+        "entity_ids": [
+          "C08842-K2",
+          "CC-1496",
+          "CC-3242",
+          "CC-4809",
+          "CC-2978",
+          "CC-4281",
+          "CC-3378",
+          "CC-3715",
+          "CC-3815"
+        ]
+      },
+      {
+        "claim": "One prior risk-score alert on this card, CC-0026, was cleared after the customer confirmed the activity under a travel shape; this is a weak precedent since the shape differs from the current alert.",
+        "source": "graph",
+        "ref": "query:prior_cases_for_customer(cu=C08842, as_of=2017-01-01 02:02:06)",
+        "entity_ids": [
+          "C08842-K2",
+          "CC-0026"
+        ]
+      },
+      {
+        "claim": "ring_profile shows this card's own transaction 3296050 ($100.08 on 2016-09-24) occurred on device profile 'SAMSUNG SM-G955U Build/NRD90M | Android 7.0 | samsung browser 6.2 | NULL', a strong profile tied to 38 cards all-time and 9 closed fraud cases; the current flagged transaction 3638829 carries no device identity and is not a ring hit, so this is background account risk, not current-episode evidence.",
+        "source": "graph",
+        "ref": "query:ring_profile(c=C08842-K2, as_of=2017-01-01 02:02:06)",
+        "entity_ids": [
+          "C08842-K2",
+          "3296050",
+          "SAMSUNG SM-G955U Build/NRD90M | Android 7.0 | samsung browser 6.2 | NULL"
+        ]
+      },
+      {
+        "claim": "The case-memory calibration places this transaction at the lowest band (cms_p=0.0, cal_p=0.0) and the transaction's own stored risk_score is 0.01, far below the 0.55 alert score, with the scorer flagged unreliable on this card's observed history.",
+        "source": "graph",
+        "ref": "query:case_context(t=3638829, as_of=2017-01-01 02:02:06)",
+        "entity_ids": [
+          "3638829"
+        ]
+      },
+      {
+        "claim": "Assumed reply: no reply from the customer within 24 hours",
+        "source": "customer",
+        "ref": "evidence_request:1",
+        "entity_ids": [
+          "3638829"
+        ]
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-1496",
+      "CC-2978",
+      "CC-3242",
+      "CC-4281",
+      "CC-4809"
+    ],
+    "summary": "Case HHF-017 stays uncertain at probability 0.20: the $43.92 online purchase (transaction 3638829, the sole episode member, exposure $43.92) sits in the card's home region on a routine email domain, but the card has 8 prior confirmed-fraud cases, including two card_not_present_fraud episodes on this same channel. The customer-verification request went unanswered within 24 hours, so CREATE_CASE and MONITOR_CARD proceed and DECLINE_TRANSACTION is recommended for L1 approval under R4; a reply confirming the charge would instead close the case under R3.",
+    "written_to_graph": true,
+    "graph_case_id": "AC-HHF-017"
+  },
+  "evidence_requests": [
+    {
+      "type": "customer_validation",
+      "asked_after_step": 18,
+      "assumed_response": "ASSUMED (simulated): no reply from the customer within 24 hours"
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/§3b: probability 0.20 is below the fraud band and evidence is being requested (customer verification) on a single-signal risk-score alert, so a case is opened to track the request and the reply."
+      },
+      {
+        "action": "VERIFY_WITH_CUSTOMER",
+        "route": "auto",
+        "reason": "R1: probability 0.20 is below 0.70 on a single evidence family (the risk-score alert alone, with no chain, device, or shared-origin corroboration), so verify with the customer before any block is considered."
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "§3b: monitor the card while the verification reply is pending, before any further action is recommended."
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/R4: no reply was received within 24 hours to the customer-verification request on this single-signal risk-score alert (probability 0.20), so the case opened for the request continues to track the pending transaction."
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "R4: no reply within 24 hours, so monitoring of the card is recommended while the pending authorization is resolved."
+      },
+      {
+        "action": "DECLINE_TRANSACTION",
+        "route": "L1",
+        "reason": "R4: no reply within 24 hours on the pending authorization 3638829, so declining it is recommended for L1 approval; exposure $43.92 is well below the $500 threshold, so no further escalation is added."
+      }
+    ],
+    "what_changed": "The assumed customer validation reply (no_reply) left the probability at 0.20 and kept the verdict uncertain, adding DECLINE_TRANSACTION, removing VERIFY_WITH_CUSTOMER. Counterfactual: a confirmation would have closed the alert (R3); a denial would have led to BLOCK_CARD and CREATE_CASE (R2)."
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a not met: verdict uncertain (fraud not confirmed or strongly suspected), exposure $43.92; no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Policy §6 test 3 fired: the verification request to the customer was not answered within the 24-hour window, so R4 governs (monitor the card and decline the pending authorisation) and the case stays open awaiting a reply, since no further automated step would change the recommendation until one arrives.",
+  "tool_calls": 18,
+  "tokens": 754382,
+  "latency_s": 235.2
+}

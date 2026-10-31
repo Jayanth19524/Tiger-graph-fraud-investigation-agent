@@ -4,6 +4,7 @@ An agent that takes an alert from the HHGOA case pack, investigates it through *
 
 | Deliverable | Where |
 |---|---|
+| Final round dataset | [`dataset/`](dataset/) (`transactions_2017q1.csv`, `identity_2017q1.csv`, `closed_cases_history.csv`, `cases/`, `policy/`, `grader/`) |
 | 20 answer files | [`cases/`](cases/) (`HHG-001.json` … `HHG-020.json`, [`cases/MANIFEST.md`](cases/MANIFEST.md)) |
 | Demo video (3–5 min) | `<DEMO_URL>` (script: [`docs/demo_script.md`](docs/demo_script.md)) |
 | Technical blog | [`docs/blog.md`](docs/blog.md) (published copy: `<BLOG_URL>`) |
@@ -12,8 +13,8 @@ An agent that takes an alert from the HHGOA case pack, investigates it through *
 
 ## Judge quick-start (mock mode: no TigerGraph workspace, no API keys)
 
-Everything below runs offline on a fresh clone. The dataset CSVs under `data/raw/` are not in the
-repository (they are gitignored), so the checked-in `data/ids.duckdb` (id tables for the validator) and
+Everything below runs offline on a fresh clone. The final round dataset CSVs are in [`dataset/`](dataset/)
+(see [`dataset/README.md`](dataset/README.md)). The checked-in `data/ids.duckdb` (id tables for the validator) and
 `data/hhgoa_engine.duckdb` (the engine's facts) stand in for the graph. You need
 [uv](https://docs.astral.sh/uv/) and Python 3.12. Tested on macOS; CI runs the same steps on Ubuntu.
 
@@ -211,7 +212,11 @@ make install                 # uv sync --extra dev; creates .env from .env.examp
 #   through sentence-transformers on this machine — one 1.34 GB download to ~/.cache/huggingface, then
 #   no network. Lighter: EMBED_MODEL=BAAI/bge-small-en-v1.5 EMBED_DIM=384 (133 MB).
 #   EMBED_BACKEND=voyage switches back to the paid Voyage API and is the only case that needs VOYAGE_API_KEY.
-# put the four dataset CSVs and the dataset README under data/raw/  (transactions.csv identity.csv closed_cases_history.csv case_pack.csv README.md)
+# the final round dataset is already in dataset/ — copy the files into data/raw/ before building:
+# cp dataset/transactions_2017q1.csv data/raw/transactions.csv
+# cp dataset/identity_2017q1.csv data/raw/identity.csv
+# cp dataset/closed_cases_history.csv data/raw/closed_cases_history.csv
+# cp dataset/cases/case_pack_final.csv data/raw/case_pack.csv
 ```
 
 Day 0 (accounts, Savanna workspace, smoke tests): follow [`docs/day0_checklist.md`](docs/day0_checklist.md).

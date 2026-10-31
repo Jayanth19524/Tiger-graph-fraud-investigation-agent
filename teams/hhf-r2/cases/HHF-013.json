@@ -1,0 +1,143 @@
+{
+  "case_id": "HHF-013",
+  "case": {
+    "status": "closed_legitimate",
+    "verdict": "legitimate",
+    "fraud_probability": 0.1,
+    "pattern": "none",
+    "pattern_description": "",
+    "affected_txn_ids": [],
+    "first_suspicious_txn_id": "",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 0.0,
+    "evidence": [
+      {
+        "claim": "Billing region 203.0 is known to the card: 6 prior in-person purchases over 5 days between 2016-08-27 and 2017-01-26 (share 0.0714 of card activity), region_history hint 'known', card modal region 123.0, 16 distinct billing regions used in total.",
+        "source": "graph",
+        "ref": "query:region_history(c=C06115-K1, addr1=203.0, as_of=2017-01-26 20:40:00)",
+        "entity_ids": [
+          "3626720",
+          "C06115-K1"
+        ]
+      },
+      {
+        "claim": "card_profile shows the card regularly transacts across many billing regions with no single dominant home region: region 123.0 has 17 prior transactions, 269.0 has 12, 181.0 has 9, 299.0 has 9 and 315.0 has 5, out of 84 total prior transactions.",
+        "source": "graph",
+        "ref": "query:card_profile(c=C06115-K1, as_of=2017-01-26 20:40:00)",
+        "entity_ids": [
+          "C06115-K1"
+        ]
+      },
+      {
+        "claim": "prior_cases_for_customer returned zero prior closed fraud cases and zero prior agent cases for this customer.",
+        "source": "graph",
+        "ref": "query:prior_cases_for_customer(cu=C06115, as_of=2017-01-26 20:40:00)",
+        "entity_ids": [
+          "C06115"
+        ]
+      },
+      {
+        "claim": "The case-memory calibrated score for transaction 3626720 is cms_p=0.00, an independent low-fraud signal from the memory family, though the harness flags the scorer as unreliable given the card's 84 prior transactions.",
+        "source": "graph",
+        "ref": "query:case_context(t=3626720, as_of=2017-01-26 20:40:00)",
+        "entity_ids": [
+          "3626720"
+        ]
+      },
+      {
+        "claim": "shared_origin_scan found zero shared devices tied to this card and ring_profile found no ring_id and zero cards on any shared profile for this card, so there is no shared-origin evidence.",
+        "source": "graph",
+        "ref": "query:shared_origin_scan(c=C06115-K1, as_of=2017-01-26 20:40:00, days=30)",
+        "entity_ids": [
+          "C06115-K1"
+        ]
+      },
+      {
+        "claim": "card_testing_check and under_threshold_burst found no small-amount members in the 4-member 48h chain and no under-threshold bursts, ruling out card-testing and the just-under-$500 burst shapes.",
+        "source": "graph",
+        "ref": "query:card_testing_check(c=C06115-K1, as_of=2017-01-26 20:40:00, small=5.0, window_min=60, min_n=3, big=100.0, lookahead_h=48)",
+        "entity_ids": [
+          "3660312",
+          "3626723",
+          "3626718",
+          "3626720"
+        ]
+      },
+      {
+        "claim": "The 72-hour card_window before the flagged transaction shows two smaller in-person purchases ($53.13 in region 269.0 and $61.05 in region 498.0) preceding the $409.30 charge in region 203.0, all in-person with no online activity or mixed channel; $409.30 is below the card's historical p90 amount of $664.00 and well below its historical in-person maximum of $2,945.01.",
+        "source": "graph",
+        "ref": "query:card_window(c=C06115-K1, from_ts=2017-01-23 16:40:00, to_ts=2017-01-26 20:40:00, max_rows=60)",
+        "entity_ids": [
+          "3626723",
+          "3626718",
+          "3626720",
+          "C06115-K1"
+        ]
+      },
+      {
+        "claim": "Assumed reply: customer confirmed travel to billing region 203.0 and recognises the $409.30 purchase",
+        "source": "customer",
+        "ref": "evidence_request:1",
+        "entity_ids": [
+          "3626720"
+        ]
+      }
+    ],
+    "similar_prior_cases": [],
+    "summary": "Verdict: legitimate at probability 0.10, pattern none; the $409.30 in-person charge in region 203.0 is the only transaction in question, with exposure $0 since the episode was not treated as fraud. Decisive facts: region 203.0 was already known to the card (6 prior visits since August) and the card routinely transacts across 16 regions with no shared-device or prior-fraud signal. A simulated customer_validation request was sent and the assumed reply confirmed the purchase and travel to that region; an alternative reading (out-of-region fraud) is weakened by the region's prior use. Recommended: CREATE_CASE and ALLOW_TRANSACTION (auto) and CLOSE_NO_FRAUD (auto).",
+    "written_to_graph": true,
+    "graph_case_id": "AC-HHF-013"
+  },
+  "evidence_requests": [
+    {
+      "type": "customer_validation",
+      "asked_after_step": 16,
+      "assumed_response": "ASSUMED (simulated): customer confirmed travel to billing region 203.0 and recognises the $409.30 purchase"
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: evidence requested (customer_validation) opens a case even though probability 0.12 is below the 0.30 threshold on its own."
+      },
+      {
+        "action": "VERIFY_WITH_CUSTOMER",
+        "route": "auto",
+        "reason": "R1: single evidence family (risk-score alert) and probability 0.12 < 0.70, so verify with the customer before any block is considered."
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: evidence was requested (customer_validation) during this investigation, so a case is kept open to record the request and the customer's confirmation."
+      },
+      {
+        "action": "ALLOW_TRANSACTION",
+        "route": "auto",
+        "reason": "R3: the customer confirmed the $409.30 transaction in region 203.0, a region already known to the card, so the charge is allowed to stand."
+      },
+      {
+        "action": "CLOSE_NO_FRAUD",
+        "route": "auto",
+        "reason": "R3/§6: customer confirmation plus the graph's legitimacy evidence (known region, no shared origin, no prior fraud history) settles the case at probability 0.10, meeting the stop rule."
+      }
+    ],
+    "what_changed": "The assumed customer validation reply (confirm) moved the probability from 0.12 to 0.10 and kept the verdict legitimate, adding ALLOW_TRANSACTION, CLOSE_NO_FRAUD, removing VERIFY_WITH_CUSTOMER. Counterfactual: had the customer denied the purchase, R2 would have applied: BLOCK_CARD (L1) and CREATE_CASE."
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a not met: verdict legitimate (fraud not confirmed or strongly suspected), exposure $0.00; no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Policy §6 test 2 fired: the assumed customer confirmation settled the question. Probability 0.10 with two independent evidence families (customer, history) also independently meets §6 test 1.",
+  "tool_calls": 16,
+  "tokens": 660136,
+  "latency_s": 127.4
+}

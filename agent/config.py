@@ -64,6 +64,9 @@ class Settings:
     # Unset means "cli", except under RUN_MODE=mock where it means "mock" (agent/llm.resolve_backend).
     llm_backend: str = field(default_factory=lambda: _env("LLM_BACKEND", ""))
     anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY", ""))
+    # gemini backend (LLM_BACKEND=gemini): key from GEMINI_API_KEY (or GOOGLE_API_KEY); GEMINI_MODEL picks the model
+    gemini_api_key: str = field(default_factory=lambda: _env("GEMINI_API_KEY", "") or _env("GOOGLE_API_KEY", ""))
+    gemini_model: str = field(default_factory=lambda: _env("GEMINI_MODEL", "gemini-2.5-pro") or "gemini-2.5-pro")
     model: str = field(default_factory=lambda: _env("MODEL", "claude-sonnet-5"))
     sar_model: str = field(default_factory=lambda: _env("SAR_MODEL", _env("MODEL", "claude-sonnet-5")))
     effort: str = field(default_factory=lambda: _env("EFFORT", "high"))       # low|medium|high|xhigh|max

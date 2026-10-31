@@ -324,12 +324,15 @@ demo: ## live fraud demo: audience form on :8502 + agent worker + Mission Contro
 	uv run uvicorn demo.injector:app --host 0.0.0.0 --port 8502 --log-level warning &
 	uv run python -m demo.agent_worker &
 	@$(PY) -c "\
-import socket, qrcode; \
-ip = socket.gethostbyname(socket.gethostname()); \
-qr = qrcode.QRCode(border=1); \
-qr.add_data(f'http://{ip}:8502'); \
-qr.print_ascii(tty=True); \
-print(f'  audience URL: http://{ip}:8502')" 2>/dev/null || true
+import socket, subprocess, qrcode; \
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); \
+s.connect(('8.8.8.8', 80)); ip = s.getsockname()[0]; s.close(); \
+url = f'http://{ip}:8502'; \
+img = qrcode.make(url); \
+img.save('/tmp/demo_qr.png'); \
+print(f'\n  Audience URL: {url}'); \
+print('  QR code saved to /tmp/demo_qr.png — opening in Preview…\n'); \
+subprocess.Popen(['open', '/tmp/demo_qr.png'])" 2>/dev/null || true
 	uv run streamlit run ui/app.py --server.port 8501 --server.headless true
 
 ##@ Quality

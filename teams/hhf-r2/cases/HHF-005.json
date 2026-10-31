@@ -1,0 +1,165 @@
+{
+  "case_id": "HHF-005",
+  "case": {
+    "status": "open",
+    "verdict": "uncertain",
+    "fraud_probability": 0.55,
+    "pattern": "card_not_present_fraud",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3660250"
+    ],
+    "first_suspicious_txn_id": "3660250",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 4.05,
+    "evidence": [
+      {
+        "claim": "Customer C00348 denies making the $4.05 online charge 3660250, the trigger for this case; per the bank's history no customer denial of this kind has been cleared without a recurring-pattern match, which floors the probability at 0.55.",
+        "source": "customer",
+        "ref": "trigger",
+        "entity_ids": [
+          "3660250",
+          "C00348"
+        ]
+      },
+      {
+        "claim": "recurring_charge_check on txn 3660250 returned 0 matching groups out of 0 total prior purchases at this amount/place/cadence, so the R7 recurring-pattern exception does not apply and R2 (block/case on denial) governs instead of R1 verification.",
+        "source": "graph",
+        "ref": "query:recurring_charge_check(t=3660250, tol=0.01, as_of=2017-01-28 23:45:16)",
+        "entity_ids": [
+          "3660250",
+          "C00348-K1"
+        ]
+      },
+      {
+        "claim": "episode_candidates built a 6-member 48-hour chain (3601225, 3601211, 3601219, 3601214, 3601215, 3660250) ending in the flagged transaction, but card_testing_check on that same chain found only 1 member under $5 and no qualifying 3-in-1-hour run or cleared larger purchase, so the chain does not meet the card_testing shape.",
+        "source": "graph",
+        "ref": "query:card_testing_check(c=C00348-K1, as_of=2017-01-28 23:45:16, small=5, window_min=60, min_n=3, big=100, lookahead_h=48)",
+        "entity_ids": [
+          "3601225",
+          "3601211",
+          "3601219",
+          "3601214",
+          "3601215",
+          "3660250"
+        ]
+      },
+      {
+        "claim": "under_threshold_burst found 0 bursts and 0 look-alike cards, and shared_origin_scan found 0 shared devices, recipient-email fan-out with 0 prior fraud cases on gmail.com/aol.com, and 0 cards-with-fraud-case in either of the card's two home regions in the prior 30 days, so no R6 shared-origin or undocumented-ring evidence exists for this card.",
+        "source": "graph",
+        "ref": "query:shared_origin_scan(c=C00348-K1, as_of=2017-01-28 23:45:16, days=30)",
+        "entity_ids": [
+          "C00348-K1"
+        ]
+      },
+      {
+        "claim": "ring_profile returned no ring_id, 0 wave cards, 0 pre-open cards and 0 closed cases tied to any device profile on this card, confirming there is no shared-device or ring connection to name.",
+        "source": "graph",
+        "ref": "query:ring_profile(c=C00348-K1, as_of=2017-01-28 23:45:16)",
+        "entity_ids": [
+          "C00348-K1"
+        ]
+      },
+      {
+        "claim": "region_history on addr1 264.0 (the flagged transaction's billing region) shows 54 prior in-person transactions over 40 days with hint 'known', and the card's modal region is 325.0 with 93 prior transactions over 69 days; the flagged online charge falls inside this established regional footprint rather than a new one.",
+        "source": "graph",
+        "ref": "query:region_history(c=C00348-K1, addr1=264.0, as_of=2017-01-28 20:45:15)",
+        "entity_ids": [
+          "C00348-K1",
+          "3660250"
+        ]
+      },
+      {
+        "claim": "The case-memory scorer puts this transaction at cms_p/cal_p = 0.00 and the real-time risk score was only 0.04, but the scorer is flagged unreliable here given the card's 150 prior transactions, so this low score is treated as weak legitimacy-leaning evidence rather than a clearing signal.",
+        "source": "graph",
+        "ref": "query:case_context(t=3660250, as_of=2017-01-28 23:45:16)",
+        "entity_ids": [
+          "3660250",
+          "C00348-K1"
+        ]
+      },
+      {
+        "claim": "As of opening the card's baseline was a median amount of $58.97 and a maximum amount of $774.08 across 150 prior transactions, so the disputed $4.05 charge is far below the card's typical spend, meaning amount alone offers no fraud signal either way for this denial.",
+        "source": "graph",
+        "ref": "query:card_profile(c=C00348-K1, as_of=2017-01-28 23:45:16)",
+        "entity_ids": [
+          "C00348-K1"
+        ]
+      },
+      {
+        "claim": "Assumed reply: step-up authentication was not completed within the window",
+        "source": "external",
+        "ref": "evidence_request:1",
+        "entity_ids": [
+          "3660250"
+        ]
+      }
+    ],
+    "similar_prior_cases": [],
+    "summary": "Verdict uncertain at p=0.55: customer denies online charge 3660250 ($4.05), the sole episode member and exposure; pattern is card_not_present_fraud by convention, with no card-testing, burst, or shared-device evidence found. The denial (R2 floor) and a failed R7 recurring-charge check are decisive, though a low-value anomaly reading remains possible. A requested step-up authentication came back inconclusive with no reply in the window. Recommended: CREATE_CASE + MONITOR_CARD (auto), DECLINE_TRANSACTION + BLOCK_CARD (L1, pending approval).",
+    "written_to_graph": true,
+    "graph_case_id": "AC-HHF-005"
+  },
+  "evidence_requests": [
+    {
+      "type": "step_up_auth",
+      "asked_after_step": 19,
+      "assumed_response": "ASSUMED (simulated): step-up authentication was not completed within the window"
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/R2: customer denied transaction 3660250 and exposure is $4.05, which requires opening a case at intake and triggers the denial rule rather than a mere risk-score review."
+      },
+      {
+        "action": "STEP_UP_AUTH",
+        "route": "auto",
+        "reason": "§3b: requesting step-up authentication to confirm which transactions the customer is actually disputing, since episode_candidates linked 3660250 to five preceding in-person charges (3601225, 3601211, 3601219, 3601214, 3601215) that the customer has not yet been asked about, and this scope answer could change exposure and downstream actions."
+      },
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denied transaction 3660250; exposure is $4.05, well under the $2,500 L1 threshold, so recommending the card be blocked pending team-lead approval while the case is open."
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/R2/R4: customer denied transaction 3660250, the step-up authentication request came back inconclusive with no settling reply, and exposure remains $4.05, so a case stays open to track the denial and the pending authentication."
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "R4: the step-up authentication request produced no reply within the window, so the card is recommended for monitoring while the denial is unresolved."
+      },
+      {
+        "action": "DECLINE_TRANSACTION",
+        "route": "L1",
+        "reason": "R4: no reply within 24 hours to the step-up request, so declining any pending authorization on this card is recommended pending team-lead approval."
+      },
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denied transaction 3660250; exposure is $4.05, well under the $2,500 L1 threshold, so blocking the card is recommended pending team-lead approval."
+      }
+    ],
+    "what_changed": "The assumed step up auth reply (inconclusive) left the probability at 0.55 and kept the verdict uncertain, adding MONITOR_CARD, DECLINE_TRANSACTION, removing STEP_UP_AUTH. Counterfactual: a passed step-up would have closed the alert (R3); a failed one would have led to BLOCK_CARD (R2)."
+  },
+  "sar": {
+    "file": false,
+    "reason": "R2 / 3a not met: the customer denied the transaction, but exposure $4.05 <= $1,000; no device profile shared with other cards' fraud; no other card's fraud connected; documented pattern; no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Policy §6 test 3 fired: the requested step-up authentication was not answered within the window, so no verification settled the case and no further automated step would change the recommendation now. The R2 block on the customer's denial stands pending approval, and R4's monitor-plus-decline-pending-authorizations applies while the case stays open for a reply.",
+  "tool_calls": 19,
+  "tokens": 677201,
+  "latency_s": 162.6
+}

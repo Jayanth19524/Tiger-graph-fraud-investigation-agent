@@ -1,0 +1,150 @@
+{
+  "case_id": "HHF-001",
+  "case": {
+    "status": "open",
+    "verdict": "uncertain",
+    "fraud_probability": 0.18,
+    "pattern": "card_not_present_fraud",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3660108"
+    ],
+    "first_suspicious_txn_id": "3660108",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 447.95,
+    "evidence": [
+      {
+        "claim": "As of opening, the card's profile shows a median transaction amount of $140.51 and a 90th-percentile amount of $576.01, with usual product codes limited to W (75), R (22), H (12) and S (1); the flagged transaction's $447.95 on product code C is on a product the card has never used before.",
+        "source": "graph",
+        "ref": "query:card_profile(c=C05061-K1, as_of=2017-01-15 01:25:19)",
+        "entity_ids": [
+          "C05061-K1",
+          "3660108"
+        ]
+      },
+      {
+        "claim": "episode_candidates found three online product-C purchases within the 48 hours before opening with no device-identity record on any of them: 3660106 ($850.28, region 492.0), 3660107 ($890.79, region 264.0) and the flagged 3660108 ($447.95, region 492.0), all with recipient email gmail.com.",
+        "source": "graph",
+        "ref": "query:episode_candidates(t=3660108, as_of=2017-01-15 01:25:19, gap_h=48)",
+        "entity_ids": [
+          "3660106",
+          "3660107",
+          "3660108"
+        ]
+      },
+      {
+        "claim": "This card carries three prior confirmed-fraud closed cases, CC-2420 ($100.09, card_not_present_new_device), CC-2674 ($159.86, out_of_region_use) and CC-4210 ($343.08, out_of_region_use), the most recent opened 2016-10-01, making it a repeat fraud target.",
+        "source": "graph",
+        "ref": "query:prior_cases_for_customer(cu=C05061, as_of=2017-01-15 01:25:19)",
+        "entity_ids": [
+          "CC-2420",
+          "CC-2674",
+          "CC-4210",
+          "C05061-K1"
+        ]
+      },
+      {
+        "claim": "The case-memory calibration (cms_p) on the flagged transaction is 0.00 and its real-time risk_score is 0.08, both near the bottom of the scale; the harness also flags the scorer as unreliable for this card given its long transaction history.",
+        "source": "graph",
+        "ref": "query:case_context(t=3660108, as_of=2017-01-15 01:25:19)",
+        "entity_ids": [
+          "3660108"
+        ]
+      },
+      {
+        "claim": "ring_profile shows the card's only transaction on the strong 56-card iOS 10.3.3 ring profile (23 cards in the 30 days before opening, linked to 3 confirmed-fraud cases) is a single $150.01 purchase, transaction 3366468 from 2016-10-15, three months before this episode, so that ring is not connected to the current flagged transaction.",
+        "source": "graph",
+        "ref": "query:ring_profile(c=C05061-K1, as_of=2017-01-15 01:25:19)",
+        "entity_ids": [
+          "iOS Device | iOS 10.3.3 | mobile safari generic | 1334x750",
+          "3366468",
+          "C05061-K1"
+        ]
+      },
+      {
+        "claim": "shared_origin_scan over the 30 days before opening found no strong device profile on this card and zero fraud cases among the cards sharing its recipient-email domains or region clusters, so no device, email or region link to other cards' losses could be identified for this episode.",
+        "source": "graph",
+        "ref": "query:shared_origin_scan(c=C05061-K1, as_of=2017-01-15 01:25:19, days=30)",
+        "entity_ids": [
+          "C05061-K1"
+        ]
+      },
+      {
+        "claim": "region_history shows addr1 492.0 is a known but non-modal region for this card (4 prior visits since 2016-07-03, 3.3% share of 28 regions seen, modal region 191.0), with no home-region activity in the 48 hours around the two 492.0 purchases in this episode.",
+        "source": "graph",
+        "ref": "query:region_history(c=C05061-K1, addr1=492.0, as_of=2017-01-15 01:25:19)",
+        "entity_ids": [
+          "C05061-K1"
+        ]
+      },
+      {
+        "claim": "An analyst requested review of transaction 3660108, stating that several cards this month show fraud losses with no shared device and asking what the affected cards have in common.",
+        "source": "external",
+        "ref": "trigger",
+        "entity_ids": [
+          "3660108",
+          "C05061-K1"
+        ]
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-2420",
+      "CC-2674",
+      "CC-4210"
+    ],
+    "summary": "Verdict uncertain at probability 0.18 for a card_not_present_fraud episode on card C05061-K1 (transaction 3660108, $447.95 exposure), flagged by an analyst's shared-element query. Decisive evidence: three prior confirmed-fraud cases on this card (CC-2420, CC-2674, CC-4210) versus a near-zero case-memory score, a 0.08 risk_score, and no device/email/region link found for this episode. Recommend STEP_UP_AUTH to verify the cardholder, CREATE_CASE to document the query, and MONITOR_CARD pending replies, all auto-route.",
+    "written_to_graph": true,
+    "graph_case_id": "AC-HHF-001"
+  },
+  "evidence_requests": [],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/§3b: this analyst-requested review (trigger: several cards this month show losses with no shared device) opens a case to record the single-signal case-memory evidence found on card C05061-K1 even though probability 0.18 is below the 0.30 threshold, per the first recommend-and-record cycle."
+      },
+      {
+        "action": "STEP_UP_AUTH",
+        "route": "auto",
+        "reason": "R1: only one evidence family (case memory/prior fraud history) and probability 0.18 is well below 0.70, so verify the cardholder on this online episode (3660108, $447.95) before any stronger action is considered."
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "§3b: while the step-up result and a requested analyst_info reply on the \"several cards\" claim are pending, continue monitoring card C05061-K1 rather than closing or escalating now."
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/§3b: this analyst-requested review (trigger: several cards this month show losses with no shared device) opens a case to record the single-signal case-memory evidence found on card C05061-K1 even though probability 0.18 is below the 0.30 threshold, per the first recommend-and-record cycle."
+      },
+      {
+        "action": "STEP_UP_AUTH",
+        "route": "auto",
+        "reason": "R1: only one evidence family (case memory/prior fraud history) and probability 0.18 is well below 0.70, so verify the cardholder on this online episode (3660108, $447.95) before any stronger action is considered."
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "§3b: while the step-up result and a requested analyst_info reply on the \"several cards\" claim are pending, continue monitoring card C05061-K1 rather than closing or escalating now."
+      }
+    ],
+    "what_changed": "nothing"
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a not met: verdict uncertain (fraud not confirmed or strongly suspected), exposure $447.95; no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Policy §6 test 3 fired: with ring_profile, shared_origin_scan and region_history all returning no shared-origin link and exposure fixed at $447.95, no further admissible evidence request (including analyst_info) could move the probability across a decision band, so the investigation stopped at this defensible recommendation.",
+  "tool_calls": 18,
+  "tokens": 742382,
+  "latency_s": 234.5
+}

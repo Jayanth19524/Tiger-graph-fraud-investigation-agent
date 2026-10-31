@@ -68,6 +68,9 @@ def show():
     investigations = q.all_investigations()
     inv_by_sub = {inv["submission_id"]: inv for inv in investigations}
     active_sub = next((s for s in submissions if s["status"] == "investigating"), None)
+    pending_fraud = q.latest_fraud_investigation()
+    # Panel 2 shows the pending fraud alert first; falls back to latest completed
+    featured_inv = pending_fraud if pending_fraud else (investigations[0] if investigations else None)
     latest_inv = investigations[0] if investigations else None
 
     col1, col2, col3 = st.columns([1, 1.2, 1])
@@ -88,7 +91,7 @@ def show():
             st.markdown(
                 f"<div style='background:#161b22;border-radius:6px;padding:8px 10px;margin-bottom:5px'>"
                 f"<b style='color:#f0f6fc'>{sub['name']}</b>&nbsp;"
-                f"<span style='color:#8b949e;font-size:11px'>${sub['amount_usd']:.0f} · {sub['merchant']}</span><br>"
+                f"<span style='color:#8b949e;font-size:11px'>₹{sub['amount_usd']:.0f} · {sub['merchant']}</span><br>"
                 f"<span style='color:#8b949e;font-size:10px'>****{sub['card_last4']}</span>&nbsp;"
                 f"{badge}&nbsp;{verdict_html}"
                 f"</div>",
@@ -100,18 +103,18 @@ def show():
         st.markdown("**🤖 Agent Investigation**")
         if active_sub:
             st.info(f"Investigating **{active_sub['name']}**'s transaction…")
-        elif latest_inv:
-            color = _verdict_color(latest_inv["verdict"])
-            verdict_label = "🚨 FRAUD DETECTED" if latest_inv["verdict"] == "fraud" else "✅ LEGITIMATE"
+        elif featured_inv:
+            color = _verdict_color(featured_inv["verdict"])
+            verdict_label = "🚨 FRAUD DETECTED" if featured_inv["verdict"] == "fraud" else "✅ LEGITIMATE"
             st.markdown(
                 f"<div style='background:#161b22;border-radius:8px;padding:14px'>"
                 f"<div style='color:{color};font-weight:bold;font-size:1.1rem'>{verdict_label}</div>"
-                f"<div style='color:#8b949e;font-size:12px;margin-top:4px'>{latest_inv['headline']}</div>"
+                f"<div style='color:#8b949e;font-size:12px;margin-top:4px'>{featured_inv['headline']}</div>"
                 f"<hr style='border-color:#30363d;margin:8px 0'>"
-                f"<div style='color:#c9d1d9;font-size:13px'>{latest_inv['description']}</div>"
+                f"<div style='color:#c9d1d9;font-size:13px'>{featured_inv['description']}</div>"
                 f"<div style='margin-top:8px;color:#8b949e;font-size:11px'>"
-                f"Pattern: <b style='color:#f0883e'>{latest_inv['pattern']}</b> &nbsp;·&nbsp; "
-                f"Exposure: <b style='color:#f85149'>${latest_inv['exposure_usd']:,.0f}</b>"
+                f"Pattern: <b style='color:#f0883e'>{featured_inv['pattern']}</b> &nbsp;·&nbsp; "
+                f"Exposure: <b style='color:#f85149'>₹{featured_inv['exposure_usd']:,.0f}</b>"
                 f"</div></div>",
                 unsafe_allow_html=True,
             )
@@ -141,7 +144,7 @@ def show():
             f"<div style='color:#f0f6fc;margin-top:6px'>{pending['headline']}</div>"
             f"<div style='color:#8b949e;font-size:12px;margin-top:4px'>"
             f"Pattern: <b>{pending['pattern']}</b> &nbsp;·&nbsp; "
-            f"Exposure: <b style='color:#f85149'>${pending['exposure_usd']:,.0f}</b>"
+            f"Exposure: <b style='color:#f85149'>₹{pending['exposure_usd']:,.0f}</b>"
             f"</div></div>",
             unsafe_allow_html=True,
         )

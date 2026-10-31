@@ -1,0 +1,175 @@
+{
+  "case_id": "HHF-003",
+  "case": {
+    "status": "escalated",
+    "verdict": "uncertain",
+    "fraud_probability": 0.65,
+    "pattern": "card_not_present_fraud",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3660153"
+    ],
+    "first_suspicious_txn_id": "3660153",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 1800.0,
+    "evidence": [
+      {
+        "claim": "Customer C11663 states they did not make 'these charges' on the card and names 3660153 ($1,800.00) specifically, the message that opened case HHF-003.",
+        "source": "customer",
+        "ref": "trigger",
+        "entity_ids": [
+          "3660153",
+          "C11663"
+        ]
+      },
+      {
+        "claim": "As of opening, card C11663-K1's 58 transactions have a median amount of $92.035 and a maximum in-person amount of $663.97, with product code W accounting for 45 of them, far below the $1,800.00 online product-C charges in the disputed window.",
+        "source": "graph",
+        "ref": "query:card_profile(c=C11663-K1, as_of=2017-01-31 20:31:28)",
+        "entity_ids": [
+          "C11663-K1"
+        ]
+      },
+      {
+        "claim": "recurring_charge_check found only 3 prior transactions matching the flagged amount, product code and place within 1% tolerance, with a median gap of 0.952 days (gap_cv 0.022) between 2017-01-26 and 2017-01-28, short of R7's required 5+ occurrences and 5-35 day cadence, so this is not the customer's documented recurring pattern.",
+        "source": "graph",
+        "ref": "query:recurring_charge_check(t=3660153, tol=0.01, as_of=2017-01-31 20:31:28)",
+        "entity_ids": []
+      },
+      {
+        "claim": "card_window from 2017-01-24 to opening shows four online product-C charges of exactly $1,800.00 each on 2017-01-26 19:51:12 (3660150), 2017-01-27 19:12:10 (3660151), 2017-01-28 17:31:55 (3660152) and the flagged 2017-01-31 17:31:28 (3660153), roughly one every 1-3 days.",
+        "source": "graph",
+        "ref": "query:card_window(c=C11663-K1, from_ts=2017-01-24 00:00:00, to_ts=2017-01-31 20:31:28, max_rows=30)",
+        "entity_ids": [
+          "3660150",
+          "3660151",
+          "3660152",
+          "3660153"
+        ]
+      },
+      {
+        "claim": "The case-memory scorer rates the flagged transaction at a calibrated 0.00 but is flagged unreliable for this card, so this legitimacy-leaning reading is weighted down rather than treated as a legitimacy family.",
+        "source": "graph",
+        "ref": "query:case_context(txn=3660153)",
+        "entity_ids": [
+          "3660153"
+        ]
+      },
+      {
+        "claim": "ring_profile and shared_origin_scan found no ring (ring_id empty), 0 matching devices and 0 recipient emails for this card, so there is no shared-origin evidence to name under R6 or to widen connected_card_ids.",
+        "source": "graph",
+        "ref": "query:ring_profile(c=C11663-K1, as_of=2017-01-31 20:31:28)",
+        "entity_ids": []
+      },
+      {
+        "claim": "The two in-person purchases inside the same window, $50.51 (3652065) and $136.96 (3652063), are product code W in the card's ordinary activity and do not look connected to the disputed online product-C episode.",
+        "source": "graph",
+        "ref": "query:card_window(c=C11663-K1, from_ts=2017-01-24 00:00:00, to_ts=2017-01-31 20:31:28, max_rows=30)",
+        "entity_ids": [
+          "3652065",
+          "3652063"
+        ]
+      },
+      {
+        "claim": "Assumed reply: step-up authentication was not completed within the window",
+        "source": "external",
+        "ref": "evidence_request:1",
+        "entity_ids": [
+          "3660153"
+        ]
+      }
+    ],
+    "similar_prior_cases": [],
+    "summary": "Verdict uncertain at p=0.65 (card-not-present fraud): the customer denies a $1,800.00 online charge (3660153, card C11663-K1), far above the card's $92.035 median amount at opening, and a requested step-up authentication came back inconclusive within the window. Exposure is scoped to this single transaction ($1,800.00) by the chain rule. An alternative reading, that this fits a recurring charge pattern, fails the R7 gate: only 3 prior matches versus the 5 required, at a 0.95-day cadence rather than 5-35 days. Recommended: BLOCK_CARD and DECLINE_TRANSACTION (L1) plus FILE_REPORT (L2), all awaiting approval, with the case escalated to an analyst and the card monitored meanwhile.",
+    "written_to_graph": true,
+    "graph_case_id": "AC-HHF-003"
+  },
+  "evidence_requests": [
+    {
+      "type": "step_up_auth",
+      "asked_after_step": 17,
+      "assumed_response": "ASSUMED (simulated): step-up authentication was not completed within the window"
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/R2: customer dispute with probability 0.65 ≥ 0.30 opens a case, and the customer denied transaction 3660153."
+      },
+      {
+        "action": "STEP_UP_AUTH",
+        "route": "auto",
+        "reason": "§3b: an evidence request is needed to confirm whether the three earlier $1,800.00 online charges (3660150, 3660151, 3660152) belong to the same denied episode before finalizing exposure and block scope."
+      },
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denied; exposure $1,800.00 ≤ $2,500."
+      },
+      {
+        "action": "FILE_REPORT",
+        "route": "L2",
+        "reason": "R2: exposure $1,800.00 > $1,000, so a report is recommended alongside the block."
+      },
+      {
+        "action": "ESCALATE_TO_ANALYST",
+        "route": "auto",
+        "reason": "R8: verdict is uncertain (p=0.65) and exposure $1,800.00 > $500."
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/R2/R4: the customer's denial of transaction 3660153 (R2) at probability 0.65 ≥ 0.30 opens a case, and the inconclusive step-up reply (R4) keeps it open pending further review."
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "R4: the step-up auth reply came back inconclusive (no conclusive reply), so continued monitoring of the card is recommended."
+      },
+      {
+        "action": "DECLINE_TRANSACTION",
+        "route": "L1",
+        "reason": "R4: with no conclusive reply, declining any pending authorization on this card is recommended."
+      },
+      {
+        "action": "BLOCK_CARD",
+        "route": "L1",
+        "reason": "R2: customer denied transaction 3660153; exposure $1,800.00 ≤ $2,500 keeps the block recommendation at L1."
+      },
+      {
+        "action": "FILE_REPORT",
+        "route": "L2",
+        "reason": "R2: exposure $1,800.00 > $1,000, so a report is recommended alongside the block."
+      },
+      {
+        "action": "ESCALATE_TO_ANALYST",
+        "route": "auto",
+        "reason": "R4/R8: the step-up reply was inconclusive and exposure $1,800.00 > $500 (R4), and the verdict remains uncertain at p=0.65 (R8)."
+      }
+    ],
+    "what_changed": "The assumed step up auth reply (inconclusive) left the probability at 0.65 and kept the verdict uncertain, adding MONITOR_CARD, DECLINE_TRANSACTION, removing STEP_UP_AUTH. Counterfactual: a passed step-up would have closed the alert (R3); a failed one would have led to BLOCK_CARD (R2)."
+  },
+  "sar": {
+    "file": true,
+    "reason": "R2 / 3a: the customer denied the transaction (fraud strongly suspected) and exposure $1,800.00 exceeds $1,000",
+    "narrative": "This report concerns suspected card-not-present fraud, tracked internally as case AC-HHF-003, opened 2017-01-31. The subject is customer C11663 and debit card C11663-K1 (mastercard); the disputed transaction carried no device identity record, so no device profile or connected card could be linked to this activity. On 2017-01-31 at 17:31, an online purchase of $1,800.00 (product code C) posted to billing region 315.0 on card C11663-K1, transaction 3660153, with no identity record available to identify the device or browser used. The customer stated they did not make this charge. A step-up authentication request was sent to verify the activity but, per the customer's statement, was not completed within the window. This single charge is far outside the cardholder's as-of-opening baseline: the median transaction amount was $92.035 across 58 transactions dating back to 2016-07-08, and while billing region 315.0 had been used before (10 of the card's prior transactions), it is not the card's modal region (327.0, 44 transactions); in the 30 days before opening the card already showed an elevated volume of online activity, 7 of 9 transactions online summing $8,738.94 across only 2 regions. No prior suspicious activity report has been filed on this card, and none has been filed in connection with any device profile or connected card, since no such shared element was identified in this case. OFAC screening of the customer and card identifiers against the SDN list returned no match. The agent opened the case and placed the card under monitoring, and the case has been escalated to an analyst; a decline of the disputed transaction and a block of card C11663-K1 are recommended and await team-lead approval, and this filing is recommended and awaits fraud-manager approval, covering a total suspicious amount of $1,800.00.",
+    "subjects": [
+      "C11663",
+      "C11663-K1"
+    ],
+    "total_amount_usd": 1800.0,
+    "activity_dates": [
+      "2017-01-31",
+      "2017-01-31"
+    ]
+  },
+  "stop_reason": "Policy §6 test 3 fired: the step-up authentication reply came back inconclusive within the window, so R4's monitor-and-decline-pending-authorizations applies and R2's block on the customer's denial stands pending approval; with no reply available to resolve the uncertainty, no further automated step would change the recommendation until one arrives.",
+  "tool_calls": 20,
+  "tokens": 741183,
+  "latency_s": 250.2
+}

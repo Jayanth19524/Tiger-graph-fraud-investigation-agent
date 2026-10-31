@@ -1,0 +1,83 @@
+<h2>System Architecture</h2>
+<p class="subtitle">How all the pieces connect — from audience phone to analyst inbox</p>
+
+<div style="font-family:monospace;font-size:12px;background:#0d1117;color:#c9d1d9;padding:20px;border-radius:8px;line-height:1.8">
+
+  <!-- Row 1: Input -->
+  <div style="display:flex;gap:12px;margin-bottom:8px">
+    <div style="background:#161b22;border:1px solid #30363d;border-radius:6px;padding:10px 14px;flex:1;text-align:center">
+      <div style="font-size:18px">📱</div>
+      <div style="color:#58a6ff;font-size:11px;font-weight:bold">Audience Phone</div>
+      <div style="color:#8b949e;font-size:10px">QR → web form<br/>"Be the fraudster"<br/>name · amount · merchant</div>
+    </div>
+    <div style="display:flex;align-items:center;color:#8b949e;font-size:16px">→</div>
+    <div style="background:#161b22;border:1px solid #30363d;border-radius:6px;padding:10px 14px;flex:1;text-align:center">
+      <div style="font-size:18px">⚡</div>
+      <div style="color:#58a6ff;font-size:11px;font-weight:bold">FastAPI Backend</div>
+      <div style="color:#8b949e;font-size:10px">demo/injector.py<br/>maps form → pre-crafted<br/>fraud scenario</div>
+    </div>
+    <div style="display:flex;align-items:center;color:#8b949e;font-size:16px">→</div>
+    <div style="background:#161b22;border:1px solid #30363d;border-radius:6px;padding:10px 14px;flex:1;text-align:center">
+      <div style="font-size:18px">📋</div>
+      <div style="color:#58a6ff;font-size:11px;font-weight:bold">Transaction Queue</div>
+      <div style="color:#8b949e;font-size:10px">SQLite-backed<br/>demo/queue.py<br/>live feed source</div>
+    </div>
+  </div>
+
+  <div style="text-align:center;color:#8b949e;font-size:16px;margin:4px 0">↓</div>
+
+  <!-- Row 2: Agent -->
+  <div style="display:flex;gap:12px;margin-bottom:8px">
+    <div style="background:#1c2128;border:1px solid #3d1f00;border-radius:6px;padding:10px 14px;flex:1;text-align:center">
+      <div style="font-size:18px">🤖</div>
+      <div style="color:#f0883e;font-size:11px;font-weight:bold">Agent Worker</div>
+      <div style="color:#8b949e;font-size:10px">demo/agent_worker.py<br/>claude-agent-sdk<br/>mock mode (DuckDB facts)</div>
+    </div>
+    <div style="display:flex;align-items:center;color:#8b949e;font-size:16px">→</div>
+    <div style="background:#1c2128;border:1px solid #3d1f00;border-radius:6px;padding:10px 14px;flex:1;text-align:center">
+      <div style="font-size:18px">🧠</div>
+      <div style="color:#f0883e;font-size:11px;font-weight:bold">Phase Machine</div>
+      <div style="color:#8b949e;font-size:10px">agent/phase_machine.py<br/>P0–P10, real Claude<br/>streams reasoning live</div>
+    </div>
+    <div style="display:flex;align-items:center;color:#8b949e;font-size:16px">→</div>
+    <div style="background:#1c2128;border:1px solid #3d1f00;border-radius:6px;padding:10px 14px;flex:1;text-align:center">
+      <div style="font-size:18px">💾</div>
+      <div style="color:#f0883e;font-size:11px;font-weight:bold">hhgoa_engine.duckdb</div>
+      <div style="color:#8b949e;font-size:10px">existing pre-built<br/>Round 1 facts<br/>no raw CSVs needed</div>
+    </div>
+  </div>
+
+  <div style="text-align:center;color:#8b949e;font-size:16px;margin:4px 0">↓</div>
+
+  <!-- Row 3: Dashboard -->
+  <div style="background:#0d1117;border:2px solid #238636;border-radius:8px;padding:12px">
+    <div style="color:#3fb950;font-size:11px;font-weight:bold;margin-bottom:10px;text-align:center">🖥️  MISSION CONTROL DASHBOARD  (Streamlit)</div>
+    <div style="display:flex;gap:8px">
+      <div style="background:#161b22;border-radius:6px;padding:8px;flex:1;text-align:center">
+        <div style="color:#58a6ff;font-size:10px;font-weight:bold">PANEL 1</div>
+        <div style="font-size:14px">📡</div>
+        <div style="color:#8b949e;font-size:9px">Live Transaction Feed<br/>audience names + amounts<br/>rolling in real time</div>
+      </div>
+      <div style="background:#161b22;border-radius:6px;padding:8px;flex:1;text-align:center">
+        <div style="color:#f0883e;font-size:10px;font-weight:bold">PANEL 2</div>
+        <div style="font-size:14px">🤖</div>
+        <div style="color:#8b949e;font-size:9px">Agent Reasoning Stream<br/>live thought process<br/>tool calls visible</div>
+      </div>
+      <div style="background:#161b22;border-radius:6px;padding:8px;flex:1;text-align:center">
+        <div style="color:#bc8cff;font-size:10px;font-weight:bold">PANEL 3</div>
+        <div style="font-size:14px">⬡</div>
+        <div style="color:#8b949e;font-size:9px">Graph Visualization<br/>pyvis network<br/>nodes light up live</div>
+      </div>
+      <div style="background:#3d1a1a;border:1px solid #f85149;border-radius:6px;padding:8px;flex:1;text-align:center">
+        <div style="color:#f85149;font-size:10px;font-weight:bold">INBOX</div>
+        <div style="font-size:14px">🚨</div>
+        <div style="color:#8b949e;font-size:9px">Analyst Alert<br/>BLOCK / FILE SAR<br/>approve on screen</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section" style="margin-top:16px">
+  <p class="subtitle">Does this architecture look right? Any pieces you'd change?</p>
+</div>

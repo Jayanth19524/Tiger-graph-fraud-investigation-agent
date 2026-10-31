@@ -126,7 +126,7 @@ def _r7(facts: Facts, txn: dict, chain: list[dict], P: dict) -> dict:
         and grp["n"] >= g["min_n"]
         and g["median_gap_days"][0] <= grp["median_gap_days"] <= g["median_gap_days"][1]
         and 0 <= grp["gap_cv"] <= g["max_gap_cv"]
-        and float(txn["cms_p"]) < g["max_cms"]
+        and float(txn["cms_p"] or 0.0) < g["max_cms"]
         and not neighbour_hi
     )
     return {"recurring_match": fires, "recurring_group": grp, "recurring_total_n": int(rc.get("total_n", 0) or 0), "recurring_neighbour_hi": neighbour_hi, "recurring_place": place}
@@ -169,8 +169,8 @@ def compute(ctx: CaseContext, facts: Facts, evidence: list[Evidence]) -> Scoreca
     sos = facts.get("shared_origin_scan", {}) or {}
     t_ts = _dt(txn["ts"])
     as_of = _dt(ctx.opened_at)
-    amt = float(txn["amt"])
-    cms_p = float(txn["cms_p"])
+    amt = float(txn["amt"] or 0)
+    cms_p = float(txn["cms_p"] or 0.0)
     cal_p = calibrate(cms_p)
     denial = ctx.trigger_type == "customer_report"
     analyst = ctx.trigger_type == "analyst_request"
@@ -202,13 +202,13 @@ def compute(ctx: CaseContext, facts: Facts, evidence: list[Evidence]) -> Scoreca
     flags.update(_burst(facts, txn))
     flags.update(_r5(facts, txn))
     flags.update(_r7(facts, txn, chain, P))
-    flags["scorer_unreliable"] = int(card.get("n_txns", 0)) > config.SCORER_UNRELIABLE_CARD_TXNS or int(txn.get("card_seq", 0)) < config.SCORER_UNRELIABLE_MIN_SEQ
+    flags["scorer_unreliable"] = int(card.get("n_txns", 0) or 0) > config.SCORER_UNRELIABLE_CARD_TXNS or int(txn.get("card_seq", 0) or 0) < config.SCORER_UNRELIABLE_MIN_SEQ
     led: list[Evidence] = list(evidence)
     cid = ctx.card_id
 
     # ---------------------------------------------------------------- history family
-    seq = int(txn.get("card_seq", 0))
-    pmax, pmed = float(txn.get("prior_max_amt", -1)), float(txn.get("prior_med_amt", -1))
+    seq = int(txn.get("card_seq", 0) or 0)
+    pmax, pmed = float(txn.get("prior_max_amt", -1) or -1), float(txn.get("prior_med_amt", -1) or -1)
     if seq >= 10 and pmax > 0:
         ratio = amt / pmax
         if ratio > 2.0:
@@ -355,11 +355,11 @@ def compute(ctx: CaseContext, facts: Facts, evidence: list[Evidence]) -> Scoreca
                     0.5,
                 )
             )
-        if seq >= 20 and int(txn.get("prior_pcd", 0)) == 0:
+        if seq >= 20 and int(txn.get("prior_pcd", 0) or 0) == 0:
             led.append(Evidence(f"First use of product code {txn['product_cd']} on this card", "graph", _q("case_context", txn=txn["id"]), [txn["id"]], "history", "fraud", 0.3))
-        if seq >= 20 and txn["p_email"] and int(txn.get("prior_pem", 0)) == 0:
+        if seq >= 20 and txn["p_email"] and int(txn.get("prior_pem", 0) or 0) == 0:
             led.append(Evidence(f"Purchaser email domain {txn['p_email']} never seen on this card before", "graph", _q("case_context", txn=txn["id"]), [txn["id"]], "history", "fraud", 0.3))
-        elif txn["p_email"] and int(txn.get("prior_pem", 0)) >= 3:
+        elif txn["p_email"] and int(txn.get("prior_pem", 0) or 0) >= 3:
             led.append(
                 Evidence(f"Purchaser email domain {txn['p_email']} used {txn['prior_pem']} times before on this card", "graph", _q("case_context", txn=txn["id"]), [txn["id"]], "history", "legit", 0.3)
             )
@@ -447,7 +447,7 @@ def compute(ctx: CaseContext, facts: Facts, evidence: list[Evidence]) -> Scoreca
     spree = bool(in_person and online and med_all > 0 and ip_max > 3 * med_all and ip_max >= max_ip_asof - 0.01 and sum(float(m["amt"]) for m in raw48) > P["conflict_min_exposure"])
     # clause B: a New device from a never-seen region; the online New-device activity itself must exceed the threshold
     new_dev_new_region = bool(
-        txn["channel"] == "online" and txn["device_new"] == "New" and int(txn.get("prior_on_dev", 0)) == 0 and txn["addr1"] and int(txn.get("prior_in_region", 0)) == 0 and seq >= 10
+        txn["channel"] == "online" and txn["device_new"] == "New" and int(txn.get("prior_on_dev", 0) or 0) == 0 and txn["addr1"] and int(txn.get("prior_in_region", 0) or 0) == 0 and seq >= 10
     )
     new_dev_sum = sum(float(m["amt"]) for m in online if m.get("device_new") == "New")
     flags["rulebook_chain_ids"] = [str(m["id"]) for m in raw48]

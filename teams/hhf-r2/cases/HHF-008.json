@@ -1,0 +1,151 @@
+{
+  "case_id": "HHF-008",
+  "case": {
+    "status": "closed_legitimate",
+    "verdict": "legitimate",
+    "fraud_probability": 0.1,
+    "pattern": "none",
+    "pattern_description": "",
+    "affected_txn_ids": [],
+    "first_suspicious_txn_id": "",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 0.0,
+    "evidence": [
+      {
+        "claim": "Billing region 087.0 is rare for the card as of opening (3 prior visits over 3 days, 1.06% lifetime share) against a modal region of 472.0, and no home-region activity occurred in the 48h window (0 home vs 4 other-region transactions), though region_history's own hint for this region is 'known', not 'new'.",
+        "source": "graph",
+        "ref": "query:region_history(c=C07871-K1, addr1=087.0, as_of=2017-01-21 13:23:58)",
+        "entity_ids": [
+          "C07871-K1",
+          "3660353"
+        ]
+      },
+      {
+        "claim": "The card roams across 40 distinct billing regions all-time, so a single rare region on this card carries little novelty weight on its own, per the roaming-card exception.",
+        "source": "graph",
+        "ref": "query:region_history(card=C07871-K1, addr1=087.0)",
+        "entity_ids": [
+          "C07871-K1",
+          "3660353"
+        ]
+      },
+      {
+        "claim": "This card has one prior confirmed-fraud case, CC-1638, pattern out_of_region_use, exposure $225.99, opened 2016-08-04, more than five months before this alert.",
+        "source": "graph",
+        "ref": "query:prior_cases_for_customer(customer=C07871)",
+        "entity_ids": [
+          "CC-1638",
+          "C07871-K1"
+        ]
+      },
+      {
+        "claim": "This card also has one prior risk-score alert, CC-0270, that was cleared after the customer confirmed the activity under the 'cleared_travel' template, the same shape as the present in-person risk-score alert.",
+        "source": "graph",
+        "ref": "query:prior_cases_for_customer(customer=C07871)",
+        "entity_ids": [
+          "CC-0270",
+          "C07871-K1"
+        ]
+      },
+      {
+        "claim": "The case-memory calibration scorer places the flagged transaction at 0.00 (calibrated 0.00) versus a real-time risk_score of 0.11 on the same transaction, and is flagged unreliable for this card given its long transaction history.",
+        "source": "graph",
+        "ref": "query:case_context(txn=3660353)",
+        "entity_ids": [
+          "3660353"
+        ]
+      },
+      {
+        "claim": "The card's one appearance on the strong shared device profile MacOS | Mac OS X 10_13_2 | safari generic | 3360x2100 is transaction 3098518 from 2016-07-25, nearly six months before this alert and unconnected to the flagged in-person transaction, which has no device record; ring_hit is false for this case.",
+        "source": "graph",
+        "ref": "query:ring_profile(c=C07871-K1, as_of=2017-01-21 13:23:58)",
+        "entity_ids": [
+          "C07871-K1",
+          "MacOS | Mac OS X 10_13_2 | safari generic | 3360x2100",
+          "3098518",
+          "3660353"
+        ]
+      },
+      {
+        "claim": "Card_testing_check found no small-authorization run (0 small members) and no cleared-over-big shape, under_threshold_burst found no just-under-$500 bursts, and recurring_charge_check found no matching recurring group for the flagged transaction, so none of the known fraud-chain shapes apply to the surrounding six-transaction window.",
+        "source": "graph",
+        "ref": "query:card_testing_check(c=C07871-K1, as_of=2017-01-21 13:23:58, small=5.0, window_min=60, min_n=3, big=100.0, lookahead_h=48)",
+        "entity_ids": [
+          "3634874",
+          "3660351",
+          "3660352",
+          "3634896",
+          "3660353",
+          "3634880"
+        ]
+      },
+      {
+        "claim": "Assumed reply: customer confirmed travel to billing region 087.0 and recognises the $165.65 purchase",
+        "source": "customer",
+        "ref": "evidence_request:1",
+        "entity_ids": [
+          "3660353"
+        ]
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-1638",
+      "CC-0270"
+    ],
+    "summary": "Verdict: legitimate, probability 0.10. The flagged $165.65 in-person charge in region 087.0 drew a risk-score alert, but the card has a prior cleared alert of the same shape (CC-0270, confirmed travel) and only one older confirmed-fraud case (CC-1638) from five months earlier; exposure is $0.00 with no episode formed. We asked for customer validation and the customer confirmed the travel and the purchase, settling the question. Recommended: CREATE_CASE and ALLOW_TRANSACTION (auto), with CLOSE_NO_FRAUD (auto) to close; had the customer denied instead, R2 would have required BLOCK_CARD (L1) and CREATE_CASE.",
+    "written_to_graph": true,
+    "graph_case_id": "AC-HHF-008"
+  },
+  "evidence_requests": [
+    {
+      "type": "customer_validation",
+      "asked_after_step": 16,
+      "assumed_response": "ASSUMED (simulated): customer confirmed travel to billing region 087.0 and recognises the $165.65 purchase"
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: evidence requested for this risk-score alert, so a case is opened even though the probability (0.12) sits in the legitimate band."
+      },
+      {
+        "action": "VERIFY_WITH_CUSTOMER",
+        "route": "auto",
+        "reason": "R1: single evidence family (case-memory) and probability 0.12 < 0.70, so the in-person charge and the surrounding region-087.0 activity must be verified with the customer before any further action."
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: a case was already opened for this risk-score alert and is retained now that the customer has confirmed the in-person charge and surrounding activity."
+      },
+      {
+        "action": "ALLOW_TRANSACTION",
+        "route": "auto",
+        "reason": "R3: the customer confirmed the flagged transaction and the related activity in region 087.0, so the charge is allowed to proceed."
+      },
+      {
+        "action": "CLOSE_NO_FRAUD",
+        "route": "auto",
+        "reason": "R3: customer confirmation plus the cleared prior alert of the same shape (CC-0270) and probability 0.10 settle the case as no fraud."
+      }
+    ],
+    "what_changed": "The assumed customer validation reply (confirm) moved the probability from 0.12 to 0.10 and kept the verdict legitimate, adding ALLOW_TRANSACTION, CLOSE_NO_FRAUD, removing VERIFY_WITH_CUSTOMER. Counterfactual: had the customer denied the purchase, R2 would have applied: BLOCK_CARD (L1) and CREATE_CASE."
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a not met: verdict legitimate (fraud not confirmed or strongly suspected), exposure $0.00; no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Policy §6 test 2 fired: the assumed customer confirmation settled the question. Probability 0.10 with two independent evidence families (customer, memory) also independently meets §6 test 1.",
+  "tool_calls": 16,
+  "tokens": 699758,
+  "latency_s": 124.7
+}

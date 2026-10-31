@@ -529,7 +529,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sar-model", default=None)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--mock", action="store_true", help="RUN_MODE=mock: FakeSession (DuckDB facts) + FakeAnthropic unless --llm-backend says otherwise")
-    ap.add_argument("--llm-backend", default=None, choices=["cli", "api", "mock"],
+    ap.add_argument("--llm-backend", default=None, choices=["cli", "api", "mock", "gemini"],
                     help="cli (claude-agent-sdk, no API key, default) | api (ANTHROPIC_API_KEY) | mock (FakeAnthropic)")
     ap.add_argument("--case-pack", default=None)
     ap.add_argument("--fail-fast", action="store_true")

@@ -25,6 +25,13 @@ from engine.policy import params
 from engine.types import CaseContext, Scorecard
 
 
+def _denies(F: int, L: int, S: dict) -> bool:
+    """A simulated customer denial needs >= 2 fraud families. With `deny_requires_no_legit` on (policy YAML), it also needs
+    zero legitimacy families: mixed evidence (HHG-002 in Round 1: amount jump + prior fraud vs a familiar email, real
+    outcome cleared) then yields "no reply" (R4: monitor and decline, never a block) instead of an invented denial."""
+    return F >= 2 and (L == 0 or not S.get("deny_requires_no_legit", False))
+
+
 def reply(request_type: str, ctx: CaseContext, sc: Scorecard) -> dict:
     S = params()["simulator"]
     f = sc.flags
@@ -53,7 +60,7 @@ def reply(request_type: str, ctx: CaseContext, sc: Scorecard) -> dict:
                 text = T["confirm_amount"].format(amt=amt)
             return {"assumed_response": text, "outcome": "confirm",
                     "counterfactual": "had the customer denied the purchase, R2 would have applied: BLOCK_CARD (L1) and CREATE_CASE"}
-        if F >= 2:
+        if _denies(F, L, S):
             return {"assumed_response": T["deny"], "outcome": "deny",
                     "counterfactual": "had the customer confirmed the purchase, R3 would have applied: CLOSE_NO_FRAUD"}
         return {"assumed_response": T["no_reply"], "outcome": "no_reply",
@@ -61,7 +68,7 @@ def reply(request_type: str, ctx: CaseContext, sc: Scorecard) -> dict:
     if request_type == "step_up_auth":
         T = S["step_up_auth"]
         known = bool(f.get("device_known"))
-        if F >= 2:
+        if (F >= 2 and dispute) or (not dispute and _denies(F, L, S)):
             return {"assumed_response": T["fail"], "outcome": "fail",
                     "counterfactual": "had the step-up passed, the alert would have closed as legitimate (R3)"}
         if not dispute and known and F <= 1:

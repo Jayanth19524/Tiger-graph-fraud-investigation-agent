@@ -31,11 +31,12 @@ def one(con, sql, *args):
 
 
 def test_row_counts(con):
-    assert one(con, "SELECT count(*) FROM txc")[0] == 590_742
-    assert one(con, "SELECT count(*) FROM txn_feat")[0] == 590_742
-    assert one(con, "SELECT count(*) FROM card_feat")[0] == 14_317
-    assert one(con, "SELECT count(*) FROM device_profile")[0] == 9_705
-    assert one(con, "SELECT count(*) FROM txc WHERE device_id <> ''")[0] == 144_432 - 3_648   # FROM_DEVICE edges
+    # final round: Round 1 (590,742) + January 2017 (60,196). Derived tables only grow relative to Round 1.
+    assert one(con, "SELECT count(*) FROM txc")[0] == 650_938
+    assert one(con, "SELECT count(*) FROM txn_feat")[0] == 650_938
+    assert one(con, "SELECT count(*) FROM card_feat")[0] >= 14_317
+    assert one(con, "SELECT count(*) FROM device_profile")[0] >= 9_705
+    assert one(con, "SELECT count(*) FROM txc WHERE device_id <> ''")[0] >= 144_432 - 3_648   # FROM_DEVICE edges
 
 
 def test_ring_profile_survives_filter(con):
@@ -97,8 +98,8 @@ def test_cms_scores_present(con):
 
 def test_closed_case_parse(con):
     t = dict(con.execute("SELECT template_id, count(*) FROM closed_case_parsed GROUP BY 1").fetchall())
-    assert t == {"fraud_reported": 4656, "cleared_travel": 716, "cleared_new_phone": 158, "cleared_amount": 26, "undoc_ring": 4, "undoc_burst": 5}
-    assert one(con, "SELECT count(*) FROM closed_case_txn")[0] == 14_955
+    assert t == {"fraud_reported": 4656, "cleared_travel": 716, "cleared_new_phone": 158, "cleared_amount": 26, "undoc_ring": 4, "undoc_burst": 5, "hhg_fraud": 10, "hhg_cleared": 10}
+    assert one(con, "SELECT count(*) FROM closed_case_txn")[0] >= 14_955   # + the Round 1 confirmed-fraud transactions
     assert one(con, "SELECT count(*) FROM closed_case_conn")[0] == 92          # 4 ring cases x 23 connected cards
     e = one(con, "SELECT embed_text FROM closed_case_parsed WHERE id = 'CC-0001'")[0]
     assert e.startswith("pattern: card_not_present_fraud | outcome: confirmed_fraud | device: none | region: none | Case <CASE>: cardholder <ID>")

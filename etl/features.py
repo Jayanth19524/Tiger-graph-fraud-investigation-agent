@@ -26,7 +26,7 @@ from ops.console import Col, Table, header, money, ok, rule, step, summary, warn
 RING_PROFILE = "SM-G935F Build/NRD90M | Android 7.0 | chrome 62.0 for android | 1920x1080"
 
 # Row counts the contract fixes (contracts/schema.md, Makefile `features`); shown as expected-vs-actual.
-EXPECTED_ROWS = {"txc": 590_742, "txn_feat": 590_742, "device_profile": 9_705, "card_feat": 14_317}
+EXPECTED_ROWS = {"txc": 650_938, "txn_feat": 650_938, "device_profile": None, "card_feat": None}  # final round: Round 1 + January
 
 # ----------------------------------------------------------------------------------------
 # 1. txc — slim transaction rows (schema.md Transaction attributes that come straight from the files)

@@ -1,0 +1,157 @@
+{
+  "case_id": "HHF-009",
+  "case": {
+    "status": "open",
+    "verdict": "uncertain",
+    "fraud_probability": 0.1,
+    "pattern": "card_not_present_fraud",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3660355"
+    ],
+    "first_suspicious_txn_id": "3660355",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 228.01,
+    "evidence": [
+      {
+        "claim": "The flagged online purchase (3660355, $228.01, product code C) followed another online product-C purchase (3660354, $261.61) less than 24 hours earlier, and episode_candidates marks a signature match between 3660355 and an in-person purchase (3640665) that also carried the purchaser email domain anonymous.com.",
+        "source": "graph",
+        "ref": "query:episode_candidates(t=3660355, as_of=2017-01-27 18:08:36, gap_h=48)",
+        "entity_ids": [
+          "3660355",
+          "3660354",
+          "3640665"
+        ]
+      },
+      {
+        "claim": "The purchaser email domain anonymous.com is not new to this card: card_profile lists 6 prior transactions on this card using that domain before opening.",
+        "source": "graph",
+        "ref": "query:card_profile(c=C09177-K1, as_of=2017-01-27 18:08:36)",
+        "entity_ids": [
+          "C09177-K1"
+        ]
+      },
+      {
+        "claim": "card_testing_check found zero small-value (<$5) authorizations in the 60-minute windows checked around the flagged transaction, ruling out the card-testing shape (R5).",
+        "source": "graph",
+        "ref": "query:card_testing_check(c=C09177-K1, as_of=2017-01-27 18:08:36, small=5, window_min=60, min_n=3, big=100, lookahead_h=48)",
+        "entity_ids": [
+          "C09177-K1"
+        ]
+      },
+      {
+        "claim": "under_threshold_burst returned zero qualifying bursts and zero lookalike cards for this card, ruling out the just-under-$500 online burst shape.",
+        "source": "graph",
+        "ref": "query:under_threshold_burst(c=C09177-K1, as_of=2017-01-27 18:08:36)",
+        "entity_ids": [
+          "C09177-K1"
+        ]
+      },
+      {
+        "claim": "shared_origin_scan and ring_profile found no shared device profile on this card (0 device rows, ring_id empty), so there is no strong device profile to use as shared-origin evidence (R6 does not fire).",
+        "source": "graph",
+        "ref": "query:shared_origin_scan(c=C09177-K1, as_of=2017-01-27 18:08:36, days=30)",
+        "entity_ids": [
+          "C09177-K1"
+        ]
+      },
+      {
+        "claim": "email_neighbors found 60 other cards sharing the anonymous.com purchaser-email domain in the 30 days before opening, with zero closed fraud cases among them.",
+        "source": "graph",
+        "ref": "query:email_neighbors(e=anonymous.com, c=C09177-K1, from_ts=2016-12-28 18:08:36, to_ts=2017-01-27 18:08:36)",
+        "entity_ids": [
+          "C09177-K1"
+        ]
+      },
+      {
+        "claim": "The case-memory calibration (cms_p, cal_p) scores this transaction at 0.00 against a recorded risk_score of 0.10, and the harness marks the real-time scorer unreliable for this case.",
+        "source": "graph",
+        "ref": "query:case_context(t=3660355, as_of=2017-01-27 18:08:36)",
+        "entity_ids": [
+          "3660355"
+        ]
+      },
+      {
+        "claim": "region_history shows the flagged transaction's billing region (337.0) is the card's modal region with 149 prior transactions over 95 days (share 0.88), with home-region activity continuing in the 48 hours around the flagged transaction (5 home transactions, 0 elsewhere).",
+        "source": "graph",
+        "ref": "query:region_history(c=C09177-K1, addr1=337.0, as_of=2017-01-27 15:08:35)",
+        "entity_ids": [
+          "C09177-K1"
+        ]
+      },
+      {
+        "claim": "prior_cases_for_customer and similar_prior_cases both returned zero rows, meaning this customer and card have no prior fraud, cleared, or agent cases on record.",
+        "source": "graph",
+        "ref": "query:prior_cases_for_customer(cu=C09177, as_of=2017-01-27 18:08:36)",
+        "entity_ids": [
+          "C09177",
+          "C09177-K1"
+        ]
+      },
+      {
+        "claim": "Assumed reply: no reply from the customer within 24 hours",
+        "source": "customer",
+        "ref": "evidence_request:1",
+        "entity_ids": [
+          "3660355"
+        ]
+      }
+    ],
+    "similar_prior_cases": [],
+    "summary": "Verdict uncertain at probability 0.10: the $228.01 online purchase (3660355) is the sole episode member and exposure. No device, ring, testing, or shared-origin fraud signal was found, and the card had used the anonymous.com purchaser-email domain before, so this could reasonably read as an ordinary first use of a new product code rather than fraud. The customer-validation request went unanswered within 24 hours, so MONITOR_CARD and a team-lead-approved DECLINE_TRANSACTION are recommended under R4 while the case stays open awaiting a reply.",
+    "written_to_graph": true,
+    "graph_case_id": "AC-HHF-009"
+  },
+  "evidence_requests": [
+    {
+      "type": "customer_validation",
+      "asked_after_step": 18,
+      "assumed_response": "ASSUMED (simulated): no reply from the customer within 24 hours"
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/§6: an evidence request (customer validation) is being made on this risk-score alert, so a case is opened to hold it while the reply is pending."
+      },
+      {
+        "action": "VERIFY_WITH_CUSTOMER",
+        "route": "auto",
+        "reason": "R1/§6: single signal (the risk-score alert on a new product code with no corroborating device, ring, testing, or shared-origin evidence) and probability 0.10 is well below 0.70, so verify with the customer before any block rather than closing or acting further."
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/R4: the customer-validation request on this risk-score alert went unanswered within 24 hours, so a case is opened to record the no-reply outcome and the pending exposure."
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "R4: no reply within 24 hours to the verification request, so the card is recommended for monitoring given exposure of $228.01 (not above the $500 escalation threshold)."
+      },
+      {
+        "action": "DECLINE_TRANSACTION",
+        "route": "L1",
+        "reason": "R4: no reply within 24 hours, so decline is recommended for this pending online authorization ($228.01) pending team-lead approval."
+      }
+    ],
+    "what_changed": "The assumed customer validation reply (no_reply) left the probability at 0.10 and changed the verdict from legitimate to uncertain, adding MONITOR_CARD, DECLINE_TRANSACTION, removing VERIFY_WITH_CUSTOMER. Counterfactual: a confirmation would have closed the alert (R3); a denial would have led to BLOCK_CARD and CREATE_CASE (R2)."
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a not met: verdict uncertain (fraud not confirmed or strongly suspected), exposure $228.01; no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Policy §6 test 3 fired: the customer-validation request was not answered within the 24-hour window, so R4 governs (monitor the card and decline the pending authorization) and the case remains open pending a reply, since no further automated query would change this recommendation before one arrives.",
+  "tool_calls": 18,
+  "tokens": 717118,
+  "latency_s": 184.7
+}

@@ -3,7 +3,10 @@
     parse(phase, schema, user_text, ...)   -> a validated Pydantic object   (P4/P5/P7/P8/P9)
     investigate(user_text, tools, ...)     -> runs the typed-tool loop      (P2)
 
-Three backends, chosen by `LLM_BACKEND` (contracts §D):
+Four backends, chosen by `LLM_BACKEND` (contracts §D):
+
+  gemini  Google Gemini through the `google-genai` SDK (agent/gemini_backend.py). Needs GEMINI_API_KEY.
+          Same typed tools, same validation; fails closed after bounded retries.
 
   cli   `claude-agent-sdk` (default): drives the bundled Claude Code CLI, which authenticates
         with the user's Claude subscription — **no ANTHROPIC_API_KEY**. Structured phases use the
@@ -58,7 +61,7 @@ PARSE_MAX_TURNS = 6
 def resolve_backend(settings: Settings = SETTINGS) -> str:
     """`LLM_BACKEND` = cli | api | mock; unset (or "auto") means mock in RUN_MODE=mock, else cli."""
     name = (settings.llm_backend or "").strip().lower()
-    if name in ("cli", "api", "mock"):
+    if name in ("cli", "api", "mock", "gemini"):
         return name
     return "mock" if settings.mock else "cli"
 
@@ -68,6 +71,10 @@ def make_backend(settings: Settings = SETTINGS, client: Any = None) -> Any:
     name = resolve_backend(settings)
     if name == "cli":
         return CliBackend(settings)
+    if name == "gemini":
+        from agent.gemini_backend import GeminiBackend
+
+        return GeminiBackend(settings, client)
     if client is None:
         if name == "mock":
             from agent.fake_anthropic import FakeAnthropic

@@ -1,0 +1,75 @@
+<h2>What's on the big screen during the demo?</h2>
+<p class="subtitle">This is what judges see projected while the audience participates.</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#0d1117;padding:12px;font-family:monospace;font-size:11px;color:#58a6ff">
+      <div style="display:flex;gap:8px;height:120px">
+        <div style="flex:1;background:#161b22;border-radius:6px;padding:8px">
+          <div style="color:#f0f6fc;font-size:10px;margin-bottom:6px">🔴 LIVE TRANSACTIONS</div>
+          <div style="color:#3fb950;font-size:9px">$42 · Amazon · C1234</div>
+          <div style="color:#f85149;font-size:9px;font-weight:bold">⚠ $8,400 · Crypto · C5678</div>
+          <div style="color:#3fb950;font-size:9px">$12 · Uber · C9012</div>
+          <div style="color:#f85149;font-size:9px;font-weight:bold">⚠ $500 · Wire · C5678</div>
+        </div>
+        <div style="flex:1;background:#161b22;border-radius:6px;padding:8px">
+          <div style="color:#f0f6fc;font-size:10px;margin-bottom:6px">🤖 AGENT THINKING</div>
+          <div style="color:#8b949e;font-size:8px">→ Querying graph...</div>
+          <div style="color:#8b949e;font-size:8px">→ Pattern match: burst</div>
+          <div style="color:#f85149;font-size:8px;font-weight:bold">→ FRAUD DETECTED</div>
+        </div>
+        <div style="flex:1;background:#161b22;border-radius:6px;padding:8px">
+          <div style="color:#f0f6fc;font-size:10px;margin-bottom:6px">📊 GRAPH VIEW</div>
+          <div style="display:flex;align-items:center;justify-content:center;height:70px;color:#58a6ff;font-size:20px">⬡⬡⬡</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Mission Control</h3>
+      <p>3-panel split: live feed + agent reasoning + graph visualization. Everything happening at once.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#0d1117;padding:12px;font-family:monospace;font-size:11px;color:#58a6ff">
+      <div style="height:120px;background:#161b22;border-radius:6px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div style="font-size:32px;margin-bottom:8px">📱</div>
+        <div style="color:#f0f6fc;font-size:11px;font-weight:bold">SCAN TO SEND A TRANSACTION</div>
+        <div style="background:#fff;width:48px;height:48px;margin:6px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:20px">▦</div>
+        <div style="color:#8b949e;font-size:9px">fraud-demo.live/tx</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — QR Spotlight</h3>
+      <p>Big QR code dominates the screen. Simple, inviting. Audience is the star. Alert pops when fraud hits.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#0d1117;padding:12px;font-family:monospace;font-size:11px">
+      <div style="height:120px;display:flex;gap:8px">
+        <div style="flex:2;background:#161b22;border-radius:6px;padding:8px">
+          <div style="color:#f85149;font-size:11px;font-weight:bold;margin-bottom:4px">🚨 FRAUD ALERT</div>
+          <div style="color:#f0f6fc;font-size:9px">Case HHF-019 opened</div>
+          <div style="color:#8b949e;font-size:8px">Customer C5678 · 3 cards</div>
+          <div style="color:#8b949e;font-size:8px">Burst pattern · $8,900 exposure</div>
+          <div style="margin-top:8px;display:flex;gap:4px">
+            <div style="background:#238636;color:#fff;padding:2px 6px;border-radius:3px;font-size:8px">BLOCK</div>
+            <div style="background:#b62324;color:#fff;padding:2px 6px;border-radius:3px;font-size:8px">FILE SAR</div>
+          </div>
+        </div>
+        <div style="flex:1;background:#161b22;border-radius:6px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div style="font-size:11px;color:#f0f6fc">📱 Scan</div>
+          <div style="background:#fff;width:36px;height:36px;margin:4px;border-radius:3px;font-size:16px;display:flex;align-items:center;justify-content:center">▦</div>
+          <div style="color:#3fb950;font-size:8px">12 txns sent</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Alert-First</h3>
+      <p>Screen stays calm showing the QR, then dramatically flips to a full-screen fraud alert when the agent fires. Approve/reject buttons for the analyst.</p>
+    </div>
+  </div>
+
+</div>

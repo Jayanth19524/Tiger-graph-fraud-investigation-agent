@@ -1,0 +1,180 @@
+{
+  "case_id": "HHF-002",
+  "case": {
+    "status": "escalated",
+    "verdict": "uncertain",
+    "fraud_probability": 0.22,
+    "pattern": "card_not_present_fraud",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3660127"
+    ],
+    "first_suspicious_txn_id": "3660127",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 770.78,
+    "evidence": [
+      {
+        "claim": "An analyst requested review of transaction 3660127 on card C06220-K1, stating that several cards show losses this month with no shared device and asking what the affected cards have in common.",
+        "source": "external",
+        "ref": "trigger",
+        "entity_ids": [
+          "3660127",
+          "C06220-K1"
+        ]
+      },
+      {
+        "claim": "prior_cases_for_customer shows 5 confirmed-fraud closed cases on card C06220-K1 before this transaction opened (CC-0626, CC-2539, CC-2807, CC-4224, CC-5379), covering card_not_present_fraud and out_of_region_use patterns, against only 1 cleared case (CC-0815).",
+        "source": "graph",
+        "ref": "query:prior_cases_for_customer(cu=C06220, as_of=2017-01-19 23:18:58)",
+        "entity_ids": [
+          "CC-0626",
+          "CC-2539",
+          "CC-2807",
+          "CC-4224",
+          "CC-5379",
+          "CC-0815",
+          "C06220-K1"
+        ]
+      },
+      {
+        "claim": "ring_profile shows card C06220-K1 posted 2 of its own transactions (3316650 and 3316796, both Sept 30 2016) on a strong iOS device profile that has 43 cards all-time, 27 cards active in the 30 days before opening, 9 proxy-origin uses, and 8 closed cases, all confirmed_fraud (CC-3419, CC-3436, CC-4168, CC-4175, CC-4224, CC-4361, CC-4868, CC-4912), spanning 7 other cards (C04108-K2, C05704-K2, C07858-K2, C12942-K2, C05957-K2, C02321-K2) plus this card.",
+        "source": "graph",
+        "ref": "query:ring_profile(c=C06220-K1, as_of=2017-01-19 23:18:58)",
+        "entity_ids": [
+          "iOS Device | iOS 11.2.1 | mobile safari generic | 2436x1125",
+          "3316650",
+          "3316796",
+          "CC-3419",
+          "CC-3436",
+          "CC-4168",
+          "CC-4175",
+          "CC-4224",
+          "CC-4361",
+          "CC-4868",
+          "CC-4912",
+          "C04108-K2",
+          "C05704-K2",
+          "C07858-K2",
+          "C12942-K2",
+          "C05957-K2",
+          "C02321-K2",
+          "C06220-K1"
+        ]
+      },
+      {
+        "claim": "case_context shows the flagged transaction 3660127 has no identity record (device_id null, has_identity false), so it cannot be matched to the strong ring profile (ring_hit false), consistent with the analyst's own observation that this month's losses show no shared device.",
+        "source": "graph",
+        "ref": "query:case_context(t=3660127, as_of=2017-01-19 23:18:58)",
+        "entity_ids": [
+          "3660127"
+        ]
+      },
+      {
+        "claim": "shared_origin_scan over the 30 days before opening found zero fraud cases attached to any of the 3 devices, 8 recipient-email domains, or 9 region clusters currently active on card C06220-K1, so there is no live cross-card graph link for the current period.",
+        "source": "graph",
+        "ref": "query:shared_origin_scan(c=C06220-K1, as_of=2017-01-19 23:18:58, days=30)",
+        "entity_ids": [
+          "C06220-K1"
+        ]
+      },
+      {
+        "claim": "The case-memory calibration for transaction 3660127 is 0.0 (cms_p and cal_p both 0.0) and the scorecard flags the scorer as unreliable on this card given its 367 prior transactions across 35 regions, while the transaction's real-time risk_score is only 0.07.",
+        "source": "graph",
+        "ref": "query:case_context(t=3660127, as_of=2017-01-19 23:18:58)",
+        "entity_ids": [
+          "3660127",
+          "C06220-K1"
+        ]
+      },
+      {
+        "claim": "region_history shows billing region 126.0 is already known to card C06220-K1, with 19 prior transactions over 18 distinct days before opening (hint: known), undercutting an out-of-region reading of this purchase.",
+        "source": "graph",
+        "ref": "query:region_history(c=C06220-K1, addr1=126.0, as_of=2017-01-19 18:18:57)",
+        "entity_ids": [
+          "C06220-K1"
+        ]
+      },
+      {
+        "claim": "episode_candidates for transaction 3660127 over the 48 hours before opening returned 18 chain members but marked sig_match true only for the transaction itself, so the engine's own matching criteria did not group the other two elevated product-C purchases (3660125, 3660126) into this episode, leaving affected_txn_ids as the single transaction with $770.78 exposure.",
+        "source": "graph",
+        "ref": "query:episode_candidates(t=3660127, as_of=2017-01-19 23:18:58, gap_h=48)",
+        "entity_ids": [
+          "3660127",
+          "3660125",
+          "3660126"
+        ]
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-0626",
+      "CC-2539",
+      "CC-2807",
+      "CC-4224",
+      "CC-5379"
+    ],
+    "summary": "Verdict uncertain at p=0.22; episode is the single flagged transaction 3660127 ($770.78 online), exposure equal to that amount. Pattern is card_not_present_fraud: 5 prior confirmed-fraud cases and membership in a strong ring device profile (8 confirmed-fraud siblings) argue fraud, but no live shared device/email/region link and a low risk_score argue an ordinary purchase in a known region. Analyst_info and customer_validation were requested; recommended action is ESCALATE_TO_ANALYST (auto).",
+    "written_to_graph": true,
+    "graph_case_id": "AC-HHF-002"
+  },
+  "evidence_requests": [],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/§3b: the verdict is uncertain (p=0.22) with exposure $770.78 under an analyst_request trigger, so a case is opened to hold the record while analyst_info and customer_validation are requested and the recommendation is revisited per the recommend-request-recommend cycle."
+      },
+      {
+        "action": "STEP_UP_AUTH",
+        "route": "auto",
+        "reason": "R1/§3b: a single evidence family (memory: 5 prior confirmed-fraud cases on the card) with probability 0.22 < 0.70 on this online transaction calls for step-up authentication before any block is considered."
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "§3b: monitor the card while the analyst_info and customer_validation requests are outstanding, since the current graph picture shows no live shared device, email or region link to score the case further without a reply."
+      },
+      {
+        "action": "ESCALATE_TO_ANALYST",
+        "route": "auto",
+        "reason": "R8: the verdict is uncertain and exposure $770.78 exceeds $500, so the case is escalated to an analyst for review."
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/§3b: the verdict is uncertain (p=0.22) with exposure $770.78 under an analyst_request trigger, so a case is opened to hold the record while analyst_info and customer_validation are requested and the recommendation is revisited per the recommend-request-recommend cycle."
+      },
+      {
+        "action": "STEP_UP_AUTH",
+        "route": "auto",
+        "reason": "R1/§3b: a single evidence family (memory: 5 prior confirmed-fraud cases on the card) with probability 0.22 < 0.70 on this online transaction calls for step-up authentication before any block is considered."
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "§3b: monitor the card while the analyst_info and customer_validation requests are outstanding, since the current graph picture shows no live shared device, email or region link to score the case further without a reply."
+      },
+      {
+        "action": "ESCALATE_TO_ANALYST",
+        "route": "auto",
+        "reason": "R8: the verdict is uncertain and exposure $770.78 exceeds $500, so the case is escalated to an analyst for review."
+      }
+    ],
+    "what_changed": "nothing"
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a not met: verdict uncertain (fraud not confirmed or strongly suspected), exposure $770.78; no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Policy §6 test 3 fired: with analyst_info and customer_validation already identified as the only requests that could matter, and no live shared-device, email or region evidence surfacing for the current period, no admissible further query would change the required CREATE_CASE / STEP_UP_AUTH / MONITOR_CARD / ESCALATE_TO_ANALYST actions, so the investigation stopped at this defensible uncertain decision.",
+  "tool_calls": 17,
+  "tokens": 977918,
+  "latency_s": 285.1
+}

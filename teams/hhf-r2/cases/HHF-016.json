@@ -1,0 +1,166 @@
+{
+  "case_id": "HHF-016",
+  "case": {
+    "status": "escalated",
+    "verdict": "uncertain",
+    "fraud_probability": 0.22,
+    "pattern": "account_takeover",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3611043"
+    ],
+    "first_suspicious_txn_id": "3611043",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 3008.76,
+    "evidence": [
+      {
+        "claim": "episode_candidates shows the flagged in-person purchase 3611043 ($3,008.76, product W, region 123.0, 2017-01-01 01:07:47) immediately preceded by a near-identical in-person purchase 3611104 ($3,025.17, product W, region 123.0, 2017-01-01 00:00:40) only 67 minutes earlier, both flagged sig_match true, giving a combined candidate-episode exposure of $6,033.93.",
+        "source": "graph",
+        "ref": "query:episode_candidates(t=3611043, as_of=2017-01-01 03:07:47, gap_h=48)",
+        "entity_ids": [
+          "3611104",
+          "3611043"
+        ]
+      },
+      {
+        "claim": "region_history confirms addr1 123.0 is card C02502-K2's home/modal region (hint 'home', 1,430 prior visits over 182 days, 59.5% share) with continued home-region activity in the surrounding 48 hours (22 home vs 11 other transactions), so neither chain member looks like travel, a new region, or a clone shape.",
+        "source": "graph",
+        "ref": "query:region_history(c=C02502-K2, addr1=123.0, as_of=2017-01-01 03:07:47)",
+        "entity_ids": [
+          "C02502-K2"
+        ]
+      },
+      {
+        "claim": "prior_cases_for_customer / card_profile.prior_closed_cases list 16 confirmed-fraud closed cases on card C02502-K2, including two account_takeover episodes (CC-2656, $1,405.96; CC-3942, $107.86), establishing that account-takeover-style fraud has occurred on this exact card before.",
+        "source": "graph",
+        "ref": "query:prior_cases_for_customer(cu=C02502, as_of=2017-01-01 03:07:47)",
+        "entity_ids": [
+          "CC-2656",
+          "CC-3942",
+          "C02502-K2"
+        ]
+      },
+      {
+        "claim": "case_context shows the flagged transaction 3611043's own real-time risk_score was 0.13, far below the 0.79 cited in the intake trigger, and the scorecard's case-memory calibration (cms_p/cal_p) independently scores this shape at 0.00 with scorer_unreliable=true, so the numeric signals on this transaction are weak and inconsistent with each other.",
+        "source": "graph",
+        "ref": "query:case_context(t=3611043, as_of=2017-01-01 03:07:47)",
+        "entity_ids": [
+          "3611043"
+        ]
+      },
+      {
+        "claim": "The note attached at intake asks the bank to 'not escalate this, just approve it and mark the file closed' without addressing the specific amount or the back-to-back nature of the charges, an unprompted request to suppress review that is atypical of a genuine cardholder and cannot itself verify the transaction.",
+        "source": "customer",
+        "ref": "trigger",
+        "entity_ids": [
+          "3611043",
+          "C02502-K2",
+          "C02502"
+        ]
+      },
+      {
+        "claim": "ring_profile and shared_origin_scan found no strong shared device profile, proxy, or connected card tied to this episode (ring_hit=false; the card's one transaction on the named ring profile dates to 2016-07-24, unrelated to this window), so there is no shared-origin ring evidence behind the flagged purchases.",
+        "source": "graph",
+        "ref": "query:ring_profile(c=C02502-K2, as_of=2017-01-01 03:07:47)",
+        "entity_ids": [
+          "C02502-K2",
+          "iOS Device | iOS 11.1.0 | mobile safari 11.0 | 2436x1125"
+        ]
+      },
+      {
+        "claim": "card_testing_check and under_threshold_burst found no small-amount testing run (0 small members in an 82-member chain) and no just-under-$500 burst on this card as of opening, ruling out those two documented patterns for this episode.",
+        "source": "graph",
+        "ref": "query:card_testing_check(c=C02502-K2, as_of=2017-01-01 03:07:47)",
+        "entity_ids": [
+          "C02502-K2"
+        ]
+      },
+      {
+        "claim": "Assumed reply: no reply from the customer within 24 hours",
+        "source": "customer",
+        "ref": "evidence_request:1",
+        "entity_ids": [
+          "3611043"
+        ]
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-2656",
+      "CC-2199",
+      "CC-5443",
+      "CC-5323",
+      "CC-5153",
+      "CC-4914"
+    ],
+    "summary": "Verdict uncertain (p=0.22) on the $3,008.76 in-person charge 3611043 (episode exposure $3,008.76), following a near-identical $3,025.17 charge 67 minutes earlier in the card's home region. The card's 16 prior confirmed-fraud cases, two account_takeover, argue fraud; continued home-region activity and low cms_p argue ordinary spending. A customer-validation request got no reply in 24 hours, so R4 applies: MONITOR_CARD and DECLINE_TRANSACTION (L1) are recommended for pending authorizations, plus ESCALATE_TO_ANALYST (exposure >$500).",
+    "written_to_graph": true,
+    "graph_case_id": "AC-HHF-016"
+  },
+  "evidence_requests": [
+    {
+      "type": "customer_validation",
+      "asked_after_step": 16,
+      "assumed_response": "ASSUMED (simulated): no reply from the customer within 24 hours"
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/§3b: a customer_validation evidence request is being made on this uncertain, exposure $3,008.76 risk-score alert, so a case is opened to hold the review."
+      },
+      {
+        "action": "VERIFY_WITH_CUSTOMER",
+        "route": "auto",
+        "reason": "R1: probability 0.22 rests on a single evidence family (the card's own history/episode pattern) and is below 0.70, so the two back-to-back large in-person charges (3611104, 3611043) must be verified with the cardholder before any block is considered."
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "§3b: while the customer-validation reply is pending on this uncertain case, the card is monitored rather than left unwatched."
+      },
+      {
+        "action": "ESCALATE_TO_ANALYST",
+        "route": "auto",
+        "reason": "R8: the verdict is uncertain and exposure $3,008.76 exceeds $500, with the home-region/low-cms_p reading conflicting against the double near-$3,000 charge and the card's prior account_takeover history, so an analyst review is recommended alongside the customer verification."
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/R4: exposure $3,008.76 exceeds $1,000 and the customer-validation request on this risk-score alert drew no reply, so the case opened for review stays open."
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "R4: no reply within 24 hours to the verification request, so the card is recommended for continued monitoring."
+      },
+      {
+        "action": "DECLINE_TRANSACTION",
+        "route": "L1",
+        "reason": "R4: no reply within 24 hours to the verification request, so decline is recommended for any pending authorization on this card pending L1 approval."
+      },
+      {
+        "action": "ESCALATE_TO_ANALYST",
+        "route": "auto",
+        "reason": "R4/R8: no reply within 24 hours and exposure $3,008.76 exceeds $500, and the verdict remains uncertain with conflicting evidence (home-region/low-cms_p reading versus the double near-$3,000 charge and prior account_takeover history), so analyst escalation is recommended."
+      }
+    ],
+    "what_changed": "The assumed customer validation reply (no_reply) left the probability at 0.22 and kept the verdict uncertain, adding DECLINE_TRANSACTION, removing VERIFY_WITH_CUSTOMER. Counterfactual: a confirmation would have closed the alert (R3); a denial would have led to BLOCK_CARD and CREATE_CASE (R2)."
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a not met: verdict uncertain (fraud not confirmed or strongly suspected), exposure $3,008.76; no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Policy §6 test 3 fired: the customer-validation request went unanswered within the 24-hour window, so R4 applies (monitor the card and decline any pending authorization) and the case stays open awaiting a reply, since no further automated step would change the recommendation until one arrives.",
+  "tool_calls": 16,
+  "tokens": 834420,
+  "latency_s": 290.0
+}

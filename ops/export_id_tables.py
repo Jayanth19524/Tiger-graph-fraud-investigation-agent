@@ -67,9 +67,9 @@ SQL = [
     "CREATE VIEW customer_feat AS SELECT id FROM customer",
     "CREATE VIEW cc AS SELECT id AS case_id, outcome, pattern FROM closed_case",
 ]
-VIEWS = {"txc": 590_742, "card_feat": 14_317, "customer_feat": 13_553, "cc": 5_565}
+VIEWS = {"txc": 650_938, "card_feat": None, "customer_feat": None, "cc": 5_585}  # None = derived, reported only
 
-EXPECTED = {"txn": 590_742, "card": 14_317, "customer": 13_553, "device_profile": 9_705, "closed_case": 5_565, "case_pack": 20}
+EXPECTED = {"txn": 650_938, "card": None, "customer": None, "device_profile": None, "closed_case": 5_585, "case_pack": 18}
 
 
 def export(src: str, out: str) -> dict[str, int]:
@@ -125,14 +125,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     bad = []
     for name, n in counts.items():
-        good = n == want[name]
+        good = want[name] is None or n == want[name]
         if not good:
             bad.append((name, n, want[name]))
         t.add_row(
             name,
             "table" if name in EXPECTED else "view",
             f"{n:,}",
-            f"{want[name]:,}",
+            "-" if want[name] is None else f"{want[name]:,}",
             "ok" if good else "WRONG",
             style=None if good else "red",
         )

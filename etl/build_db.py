@@ -19,8 +19,10 @@ from etl.card_rule import build_cardmap, check_rule
 from ops.console import Col, Table, fail, header, ok, step, summary
 
 # The dataset's hard counts (PLAN §3.2 / Makefile `db`). Displayed as expected-vs-actual and asserted below.
-EXPECTED = {"tx": 590_742, "idn": 144_432, "cc": 5_565, "cp": 20, "cardmap": 14_317}
-EXPECTED_PAIRS = 14_975
+# Final round: Round 1 (590,742 tx / 144,432 idn) + January 2017 (60,196 / 15,893); 5,565 + 20 Round 1 cases are now closed cases;
+# the final case pack has 18 cases. Derived counts (cards, labelled pairs) are reported, not asserted: the card rule check below is the guard.
+EXPECTED = {"tx": 650_938, "idn": 160_325, "cc": 5_585, "cp": 18, "cardmap": None}
+EXPECTED_PAIRS = None  # derived: every labelled pair must be reproduced, whatever their number
 
 TX_COLS = """
   TransactionID::BIGINT AS TransactionID,
@@ -63,6 +65,7 @@ def build(raw: str, db: str) -> None:
     con.execute("""
         CREATE OR REPLACE TABLE pairs AS
         SELECT case_id, card_id, customer_id, unnest(string_split(txn_ids, '|'))::BIGINT AS TransactionID, 'closed' AS src FROM cc
+        WHERE txn_ids IS NOT NULL AND txn_ids <> ''
         UNION ALL
         SELECT case_id, card_id, customer_id, flagged_txn_id::BIGINT, 'casepack' FROM cp
     """)
@@ -87,10 +90,10 @@ def build(raw: str, db: str) -> None:
         t.add_row(name, f"{want:,}" if want is not None else "-", f"{got:,}",
                   "-" if want is None else "PASS" if good else "FAIL",
                   style=None if good else "red")
-    rule_ok = n == n_ok == EXPECTED_PAIRS
+    rule_ok = n == n_ok and n > 0
     if not rule_ok:
-        bad.append(f"card rule: expected {EXPECTED_PAIRS:,}/{EXPECTED_PAIRS:,}, got {n_ok:,}/{n:,}")
-    t.add_row("card rule pairs reproduced", f"{EXPECTED_PAIRS:,}", f"{n_ok:,} / {n:,}",
+        bad.append(f"card rule: only {n_ok:,}/{n:,} labelled pairs reproduced")
+    t.add_row("card rule pairs reproduced", f"{n:,}", f"{n_ok:,} / {n:,}",
               "PASS" if rule_ok else "FAIL", style=None if rule_ok else "red")
     t.print()
     for b in bad:
@@ -102,8 +105,8 @@ def build(raw: str, db: str) -> None:
             {"db": db, "tables": ", ".join(counts), "card rule": f"{n_ok:,}/{n:,}",
              "cards": f"{n_cards:,}", "elapsed": f"{time.time() - t0:.0f}s"},
             status="ok" if not bad else "fail")
-    assert counts["tx"] == 590_742 and counts["idn"] == 144_432 and counts["cc"] == 5_565 and counts["cp"] == 20
-    assert n == n_ok == 14_975 and n_cards == 14_317
+    assert counts["tx"] == EXPECTED["tx"] and counts["idn"] == EXPECTED["idn"] and counts["cc"] == EXPECTED["cc"] and counts["cp"] == EXPECTED["cp"]
+    assert n == n_ok and n > 0
     con.close()
 
 

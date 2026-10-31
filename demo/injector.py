@@ -45,7 +45,7 @@ _FORM_HTML = """<!doctype html>
   <form method="POST" action="/submit">
     <label>Your name (shown on screen)</label>
     <input type="text" name="name" placeholder="e.g. Alex" required maxlength="30">
-    <label>Amount (USD)</label>
+    <label>Amount (₹)</label>
     <input type="number" name="amount" placeholder="e.g. 8400" min="1" max="99999" required>
     <label>Merchant</label>
     <select name="merchant">
@@ -111,7 +111,10 @@ def submit(
 def qr_image():
     """Return a PNG QR code for the submission form URL (auto-detects local IP)."""
     try:
-        ip = socket.gethostbyname(socket.gethostname())
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
     except Exception:
         ip = "localhost"
     url = f"http://{ip}:8502"

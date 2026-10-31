@@ -34,7 +34,8 @@ from ops.console import Col, Table, detail, header, ok, rule, step, summary, war
 
 # The six note templates and their documented row counts (verified on all 5,565 rows; see the docstring).
 EXPECTED_TEMPLATES = {"fraud_reported": 4_656, "cleared_travel": 716, "cleared_new_phone": 158,
-                      "cleared_amount": 26, "undoc_ring": 4, "undoc_burst": 5}
+                      "cleared_amount": 26, "undoc_ring": 4, "undoc_burst": 5,
+                      "hhg_fraud": 10, "hhg_cleared": 10}  # last two: the 20 Round 1 (HHG) cases, now ordinary closed cases
 
 RE_FRAUD = re.compile(
     r"^Case (CC-\d{4}): cardholder (C\d{5}) reported unrecognized activity on card (C\d{5}-K\d)\. "
@@ -54,6 +55,8 @@ RE_BURST = re.compile(
     r"none of which they made\. Amounts appear chosen to stay under a \$500 authorization threshold\. "
     r"Pattern not matched to a documented typology\. Card blocked and reissued\.$"
 )
+# The 20 Round 1 investigations, written back by the organisers as closed cases (final round).
+RE_HHG = re.compile(r"^Case (HHG-\d{3}) from the November-December review\. (?P<body>.*)$", re.S)
 CLEARED_BODIES = {
     "Cardholder confirmed travel to the billing region in question.": ("cleared_travel", "customer_confirmed_travel"),
     "Cardholder confirmed the purchase from a new phone. Device added to profile.": ("cleared_new_phone", "customer_confirmed_new_phone"),
@@ -82,6 +85,13 @@ def parse_note(note: str) -> dict:
                 "note_evidence_type": "cardholder_report_shared_device"}
     if RE_BURST.match(note):
         return {"template_id": "undoc_burst", "note_device": "", "note_evidence_type": "cardholder_report_threshold_burst"}
+    m = RE_HHG.match(note)
+    if m:
+        body = m.group("body")
+        if body.startswith("Confirmed fraud."):
+            return {"template_id": "hhg_fraud", "note_device": "", "note_evidence_type": "analyst_confirmed_fraud"}
+        if body.startswith("Reviewed and cleared;"):
+            return {"template_id": "hhg_cleared", "note_device": "", "note_evidence_type": "analyst_cleared_activity_matched"}
     raise ValueError(f"unrecognised note template: {note[:120]}")
 
 
@@ -89,7 +99,7 @@ def mask(note: str) -> str:
     s = note.strip()
     s = re.sub(r"\$[\d,]+\.\d{2}", "<AMT>", s)
     s = re.sub(r"\bat 0\.\d{2}\b", "at <SCORE>", s)
-    s = re.sub(r"\bCC-\d{4}\b", "<CASE>", s)
+    s = re.sub(r"\b(?:CC-\d{4}|HHG-\d{3})\b", "<CASE>", s)
     s = re.sub(r"\bC\d{5}(-K\d)?\b", "<ID>", s)
     s = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", "<DATE>", s)
     s = re.sub(r"\b\d+ (transaction\(s\)|online purchase\(s\))", r"<N> \1", s)

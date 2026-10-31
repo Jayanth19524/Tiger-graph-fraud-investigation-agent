@@ -1,0 +1,157 @@
+{
+  "case_id": "HHF-014",
+  "case": {
+    "status": "closed_legitimate",
+    "verdict": "legitimate",
+    "fraud_probability": 0.1,
+    "pattern": "none",
+    "pattern_description": "",
+    "affected_txn_ids": [],
+    "first_suspicious_txn_id": "",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 0.0,
+    "evidence": [
+      {
+        "claim": "Billing region 315.0 is known to card C00750-K2: 199 prior purchases on 102 distinct days since 2016-07-02, versus a modal region of 325.0 and 53 regions used overall, so the flagged in-person purchase is in a familiar, not novel, region.",
+        "source": "graph",
+        "ref": "query:region_history(c=C00750-K2, addr1=315.0, as_of=2017-01-01 05:00:25)",
+        "entity_ids": [
+          "3602445",
+          "C00750-K2"
+        ]
+      },
+      {
+        "claim": "The case-memory scorer places the flagged transaction at a calibrated 0.00 and the real-time risk_score on the transaction itself was 0.06; the scorer is flagged unreliable because this card had only 14 prior transactions at the point the engine evaluated it, so the model's output on this event carries little weight.",
+        "source": "graph",
+        "ref": "query:case_context(t=3602445, as_of=2017-01-01 05:00:25)",
+        "entity_ids": [
+          "3602445"
+        ]
+      },
+      {
+        "claim": "One prior risk-score alert on this card (CC-0591, opened 2016-07-16) was cleared with outcome 'cleared' under the same alert template after the customer confirmed the activity, giving a direct precedent that this alert type on this card has been exculpatory before.",
+        "source": "graph",
+        "ref": "query:prior_cases_for_customer(cu=C00750, as_of=2017-01-01 05:00:25)",
+        "entity_ids": [
+          "CC-0591",
+          "C00750-K2"
+        ]
+      },
+      {
+        "claim": "This card also carries 16 prior confirmed-fraud closed cases (mostly account_takeover, plus card_not_present_fraud, card_not_present_new_device and out_of_region_use), most recently CC-5431 opened 2016-10-29, which is relevant base-rate context on a high-volume card but is not tied to the current transaction by any chain, device or cms_p match.",
+        "source": "graph",
+        "ref": "query:prior_cases_for_customer(cu=C00750, as_of=2017-01-01 05:00:25)",
+        "entity_ids": [
+          "CC-0121",
+          "CC-0480",
+          "CC-0691",
+          "CC-0989",
+          "CC-1338",
+          "CC-1930",
+          "CC-2194",
+          "CC-2635",
+          "CC-2865",
+          "CC-3150",
+          "CC-3470",
+          "CC-4066",
+          "CC-4214",
+          "CC-4387",
+          "CC-4964",
+          "CC-5431",
+          "C00750-K2"
+        ]
+      },
+      {
+        "claim": "card_testing_check and under_threshold_burst found no qualifying chain on this card as of opening (154-member all-time chain with 0 members under $5, 0 bursts, 0 lookalike cards), so neither the card-testing nor the just-under-$500 burst shape applies.",
+        "source": "graph",
+        "ref": "query:card_testing_check(c=C00750-K2, as_of=2017-01-01 05:00:25, small=5.0, window_min=60, min_n=3, big=100.0, lookahead_h=48)",
+        "entity_ids": []
+      },
+      {
+        "claim": "ring_profile shows the card's one strong shared device profile (Alcatel_5044R Build/NRD90M | Android 7.0 | chrome 66.0 for android | 855x480, 3 cards all-time, 3 on proxy) carries 0 fraud cases and the card's only transaction on it (3528683, 2016-12-09) is unrelated to the flagged in-person purchase, so there is no shared-origin fraud link to name.",
+        "source": "graph",
+        "ref": "query:ring_profile(c=C00750-K2, as_of=2017-01-01 05:00:25)",
+        "entity_ids": [
+          "Alcatel_5044R Build/NRD90M | Android 7.0 | chrome 66.0 for android | 855x480",
+          "3528683",
+          "C00750-K2"
+        ]
+      },
+      {
+        "claim": "episode_candidates over the 48h window around the flagged transaction returned only one other member, a $64.83 online purchase (3602461) 17 minutes later in the card's modal region with sig_match=false, meaning it does not share a device, email or amount signature with the flagged purchase and so is not pulled into the episode.",
+        "source": "graph",
+        "ref": "query:episode_candidates(t=3602445, as_of=2017-01-01 05:00:25, gap_h=48)",
+        "entity_ids": [
+          "3602445",
+          "3602461"
+        ]
+      },
+      {
+        "claim": "Assumed reply: customer confirmed travel to billing region 315.0 and recognises the $1,053.79 purchase",
+        "source": "customer",
+        "ref": "evidence_request:1",
+        "entity_ids": [
+          "3602445"
+        ]
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-0591"
+    ],
+    "summary": "Verdict: legitimate, probability 0.10, pattern none, no episode formed and $0.00 exposure. The decisive facts were the customer's confirmed recognition of the $1,053.79 in-person purchase in billing region 315.0 (a region the card has used 199 times) and a prior cleared alert of the same template (CC-0591); card_testing, burst, and shared-origin checks were all clean. Customer validation was requested and the assumed reply was a confirmation; a denial would instead have triggered R2 (BLOCK_CARD, CREATE_CASE). Recommended actions: CREATE_CASE and ALLOW_TRANSACTION (auto), then CLOSE_NO_FRAUD (auto).",
+    "written_to_graph": true,
+    "graph_case_id": "AC-HHF-014"
+  },
+  "evidence_requests": [
+    {
+      "type": "customer_validation",
+      "asked_after_step": 16,
+      "assumed_response": "ASSUMED (simulated): customer confirmed travel to billing region 315.0 and recognises the $1,053.79 purchase"
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: evidence is requested (customer_validation) and the policy opens a case whenever evidence is requested, regardless of the 0.15 probability, so a case is recorded before verification proceeds."
+      },
+      {
+        "action": "VERIFY_WITH_CUSTOMER",
+        "route": "auto",
+        "reason": "R1: this is a single evidence family (the risk-score alert alone, with no fraud-side corroboration from device, region or chain checks) and probability 0.15 is below 0.70, so the policy calls for verification before any block or close."
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: evidence was requested (customer_validation) and a case is opened to record the request and the customer's confirmation, even though the final probability is only 0.10."
+      },
+      {
+        "action": "ALLOW_TRANSACTION",
+        "route": "auto",
+        "reason": "R3: the customer confirmed the flagged in-person purchase, so the transaction is allowed to stand."
+      },
+      {
+        "action": "CLOSE_NO_FRAUD",
+        "route": "auto",
+        "reason": "R3: the customer's confirmation of the charge, together with the known billing region, the cleared same-template precedent (CC-0591), and the absence of any card-testing, burst, or shared-origin signal, settles the case at probability 0.10 with three independent evidence families (customer, history, memory), meeting the §6 stop rule."
+      }
+    ],
+    "what_changed": "The assumed customer validation reply (confirm) moved the probability from 0.15 to 0.10 and kept the verdict legitimate, adding ALLOW_TRANSACTION, CLOSE_NO_FRAUD, removing VERIFY_WITH_CUSTOMER. Counterfactual: had the customer denied the purchase, R2 would have applied: BLOCK_CARD (L1) and CREATE_CASE."
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a not met: verdict legitimate (fraud not confirmed or strongly suspected), exposure $0.00; no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Policy §6 test 2 fired: the assumed customer confirmation settled the question, and probability 0.10 with three independent evidence families (customer, history, memory) independently meets §6 test 1.",
+  "tool_calls": 16,
+  "tokens": 761083,
+  "latency_s": 161.6
+}

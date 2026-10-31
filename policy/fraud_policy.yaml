@@ -259,6 +259,9 @@ sar:
 #             denies when F' >= 2, else no reply — a dispute never "passes" and never "confirms" without R7
 #   F' / L' = evidence families for fraud / legitimacy excluding the customer's own statement
 simulator:
+  # Round 1 truth (HHG-002 cleared, simulated denial invented a block): when true, a simulated denial / failed step-up on a
+  # risk-score case needs zero legitimacy families. Validate with `make sheet` + `python qa/score_truth.py` before turning on.
+  deny_requires_no_legit: false
   customer_validation:
     confirm_travel: "ASSUMED (simulated): customer confirmed travel to billing region {addr1} and recognises the ${amt:,.2f} purchase"
     confirm_new_phone: "ASSUMED (simulated): customer confirmed the purchase from a new phone/device and recognises the ${amt:,.2f} charge"

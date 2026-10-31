@@ -1,0 +1,169 @@
+{
+  "case_id": "HHF-006",
+  "case": {
+    "status": "open",
+    "verdict": "uncertain",
+    "fraud_probability": 0.18,
+    "pattern": "card_not_present_fraud",
+    "pattern_description": "",
+    "affected_txn_ids": [
+      "3660263"
+    ],
+    "first_suspicious_txn_id": "3660263",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 295.92,
+    "evidence": [
+      {
+        "claim": "The analyst requested review of transaction 3660263 on card C01727-K2 because several cards showed losses this month with no shared device profile in common.",
+        "source": "external",
+        "ref": "trigger",
+        "entity_ids": [
+          "3660263",
+          "C01727-K2"
+        ]
+      },
+      {
+        "claim": "Card C01727-K2 has 5 prior confirmed-fraud closed cases (CC-0723, CC-1501, CC-1833, CC-1975, CC-4908), 4 of them account_takeover and the most recent (CC-4908) card_not_present_new_device, opened between 2016-07-18 and 2016-10-16.",
+        "source": "graph",
+        "ref": "query:card_profile(c=C01727-K2, as_of=2017-01-28 10:59:42)",
+        "entity_ids": [
+          "C01727-K2",
+          "CC-0723",
+          "CC-1501",
+          "CC-1833",
+          "CC-1975",
+          "CC-4908"
+        ]
+      },
+      {
+        "claim": "ring_profile for C01727-K2 as of opening found no ring (ring_id empty, 0 cards on any ring, 0 wave cards, 0 closed cases), confirming the analyst's observation that this activity has no shared device profile.",
+        "source": "graph",
+        "ref": "query:ring_profile(c=C01727-K2, as_of=2017-01-28 10:59:42)",
+        "entity_ids": [
+          "C01727-K2"
+        ]
+      },
+      {
+        "claim": "email_neighbors on the recipient domain sc.rr.com between 2017-01-01 and the opening found 17 cards that paid the same domain in January 2017, including the customer's own card C01727-K1, each with 2-3 transactions, but zero closed fraud cases on any of them.",
+        "source": "graph",
+        "ref": "query:email_neighbors(e=sc.rr.com, c=C01727-K2, from_ts=2017-01-01 00:00:00, to_ts=2017-01-28 10:59:42)",
+        "entity_ids": [
+          "C01727-K1",
+          "C10350-K1",
+          "C05610-K1",
+          "C03060-K1",
+          "C01594-K1",
+          "C06115-K1",
+          "C02167-K1",
+          "C06639-K1",
+          "C04668-K1",
+          "C11940-K1",
+          "C01357-K1",
+          "C01507-K1",
+          "C11617-K1",
+          "C08384-K1",
+          "C00534-K1",
+          "C04146-K1",
+          "C11743-K1"
+        ]
+      },
+      {
+        "claim": "card_testing_check on C01727-K2 found only a 4-member chain with 0 members under $5 and no cleared large purchase, and under_threshold_burst found no $450-499.99 bursts, so neither the card-testing nor the under-threshold-burst shape applies to this card.",
+        "source": "graph",
+        "ref": "query:card_testing_check(c=C01727-K2, as_of=2017-01-28 10:59:42, small=5.0, window_min=60, min_n=3, big=100.0, lookahead_h=48)",
+        "entity_ids": [
+          "C01727-K2"
+        ]
+      },
+      {
+        "claim": "The case-memory scorer calibrates this transaction's fraud probability at 0.00 against a real-time risk_score of 0.15, and the scorecard flags the scorer as unreliable because card C01727-K2 has only 18 prior transactions as of opening.",
+        "source": "graph",
+        "ref": "query:case_context(t=3660263, as_of=2017-01-28 10:59:42)",
+        "entity_ids": [
+          "3660263",
+          "C01727-K2"
+        ]
+      },
+      {
+        "claim": "region_history shows the flagged transaction's region is the card's home region with 103 prior transactions over 76 days before opening and a hint of \"home\", so the purchase location itself is not a region-novelty signal.",
+        "source": "graph",
+        "ref": "query:region_history(c=C01727-K2, addr1=231.0, as_of=2017-01-28 07:59:41)",
+        "entity_ids": [
+          "C01727-K2"
+        ]
+      },
+      {
+        "claim": "episode_candidates for transaction 3660263 found a 48-hour chain with two prior in-person purchases (3607101 for $35.90 and 3607094 for $270.48), both marked sig_match=false against the online purchase, and the engine's mixed_channel flag is false, so the selected episode is the flagged transaction alone.",
+        "source": "graph",
+        "ref": "query:episode_candidates(t=3660263, as_of=2017-01-28 10:59:42, gap_h=48)",
+        "entity_ids": [
+          "3660263",
+          "3607101",
+          "3607094",
+          "C01727-K2"
+        ]
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-0723",
+      "CC-1501",
+      "CC-1833",
+      "CC-1975",
+      "CC-4908"
+    ],
+    "summary": "Verdict uncertain at probability 0.18; pattern is card_not_present_fraud, with episode scoped to the single flagged online purchase, transaction 3660263 ($295.92 exposure). The decisive facts are the card's five prior confirmed-fraud closed cases (CC-0723, CC-1501, CC-1833, CC-1975, CC-4908) pulling probability up from a near-zero memory-model score, against an analyst tip about a shared element that the ring, email-neighbor, and card-testing checks could not corroborate. Recommended: CREATE_CASE and STEP_UP_AUTH (auto) with MONITOR_CARD while the step-up reply is pending; an alternative reading is that this is an ordinary home-region online purchase with no current fraud signal.",
+    "written_to_graph": true,
+    "graph_case_id": "AC-HHF-006"
+  },
+  "evidence_requests": [],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: evidence is being requested (step-up authentication) on this analyst-flagged transaction, so a case is opened even though probability 0.18 is below the 0.30 threshold."
+      },
+      {
+        "action": "STEP_UP_AUTH",
+        "route": "auto",
+        "reason": "R1: single evidence family (memory: 5 prior confirmed-fraud closed cases) and probability 0.18 < 0.70 on this online transaction, so step-up authentication is recommended before any block is considered."
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "§3b: recommending monitoring while the step-up authentication reply is pending, since the device/email/card-testing checks found nothing further to act on right now."
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: evidence is being requested (step-up authentication) on this analyst-flagged transaction, so a case is opened even though probability 0.18 is below the 0.30 threshold."
+      },
+      {
+        "action": "STEP_UP_AUTH",
+        "route": "auto",
+        "reason": "R1: single evidence family (memory: 5 prior confirmed-fraud closed cases) and probability 0.18 < 0.70 on this online transaction, so step-up authentication is recommended before any block is considered."
+      },
+      {
+        "action": "MONITOR_CARD",
+        "route": "auto",
+        "reason": "§3b: recommending monitoring while the step-up authentication reply is pending, since the device/email/card-testing checks found nothing further to act on right now."
+      }
+    ],
+    "what_changed": "nothing"
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a not met: verdict uncertain (fraud not confirmed or strongly suspected), exposure $295.92; no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Policy §6 test 3: after requesting step-up authentication, the ring, email-neighbor, card-testing, burst, and recurring-charge checks all returned empty or unlinked to fraud, so no further admissible evidence request could change the recommended actions and the investigation stopped at this defensible, auto-route decision.",
+  "tool_calls": 18,
+  "tokens": 387714,
+  "latency_s": 167.8
+}

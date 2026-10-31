@@ -1,0 +1,143 @@
+{
+  "case_id": "HHF-018",
+  "case": {
+    "status": "closed_legitimate",
+    "verdict": "legitimate",
+    "fraud_probability": 0.1,
+    "pattern": "none",
+    "pattern_description": "",
+    "affected_txn_ids": [],
+    "first_suspicious_txn_id": "",
+    "connected_card_ids": [],
+    "connected_device_profiles": [],
+    "exposure_usd": 0.0,
+    "evidence": [
+      {
+        "claim": "The flagged transaction is a $34.22 online purchase (product H) in region 299.0 with no identity record, so the device is unknown rather than new.",
+        "source": "graph",
+        "ref": "query:case_context(t=3612011, as_of=2017-01-01 18:29:48)",
+        "entity_ids": [
+          "3612011"
+        ]
+      },
+      {
+        "claim": "Region 299.0 is known to this card with 6 prior transactions over 6 days before this one, while the card's modal in-person region is 325.0; this is an online purchase, so the out_of_region_use card-present convention does not apply here.",
+        "source": "graph",
+        "ref": "query:region_history(c=C02753-K1, addr1=299.0, as_of=2017-01-01 15:29:47)",
+        "entity_ids": [
+          "C02753-K1"
+        ]
+      },
+      {
+        "claim": "card_testing_check over the 8-member 2016-12-30 to 2017-01-01 chain found zero small (<$5) authorizations and no qualifying larger follow-up purchase, so the R5 card-testing shape does not fit.",
+        "source": "graph",
+        "ref": "query:card_testing_check(c=C02753-K1, as_of=2017-01-01 18:29:48, small=5, window_min=60, min_n=3, big=100, lookahead_h=48)",
+        "entity_ids": [
+          "C02753-K1"
+        ]
+      },
+      {
+        "claim": "under_threshold_burst found zero $450-499.99 bursts and no lookalike cards on this card, ruling out the undocumented just-under-$500 shape.",
+        "source": "graph",
+        "ref": "query:under_threshold_burst(c=C02753-K1, as_of=2017-01-01 18:29:48)",
+        "entity_ids": [
+          "C02753-K1"
+        ]
+      },
+      {
+        "claim": "The case-memory scorer (trained on the bank's closed cases, October holdout AUC 0.956) rates this transaction's calibrated fraud probability at 0.00, and the transaction's own risk_score was 0.03, far below the 0.8 figure quoted in the alert trigger text.",
+        "source": "graph",
+        "ref": "query:case_context(t=3612011, as_of=2017-01-01 18:29:48)",
+        "entity_ids": [
+          "3612011"
+        ]
+      },
+      {
+        "claim": "One prior risk-score alert on this card, CC-4570, was cleared under the same alert template as confirmed travel; the card also carries two closed confirmed-fraud cases (CC-1739, CC-4010), both labeled out_of_region_use, which is a different card-present pattern unrelated to this in-region online purchase.",
+        "source": "graph",
+        "ref": "query:prior_cases_for_customer(cu=C02753, as_of=2017-01-01 18:29:48)",
+        "entity_ids": [
+          "CC-4570",
+          "CC-1739",
+          "CC-4010",
+          "C02753-K1"
+        ]
+      },
+      {
+        "claim": "shared_origin_scan and ring_profile found no strong device profile on this card linked to other cards' fraud (ring_id empty, 0 wave cards, 0 pre-open cards), so there is no R6 shared-origin evidence for this transaction.",
+        "source": "graph",
+        "ref": "query:ring_profile(c=C02753-K1, as_of=2017-01-01 18:29:48)",
+        "entity_ids": [
+          "C02753-K1"
+        ]
+      },
+      {
+        "claim": "Assumed reply: customer confirmed an unusual amount of $34.22 consistent with stated intent",
+        "source": "customer",
+        "ref": "evidence_request:1",
+        "entity_ids": [
+          "3612011"
+        ]
+      }
+    ],
+    "similar_prior_cases": [
+      "CC-4570",
+      "CC-1739",
+      "CC-4010"
+    ],
+    "summary": "Case HHF-018 is legitimate at probability 0.10 for the $34.22 online charge (txn 3612011) in region 299.0, known to the card; pattern is none, no transactions are in the episode, exposure $0.00. Decisive facts: near-zero case-memory score, no card-testing/burst shape, and a prior cleared alert (CC-4570) on the same template, despite two unrelated confirmed out_of_region_use frauds on this card. Customer validation was requested and the assumed reply confirmed the charge. Recommended: CREATE_CASE, ALLOW_TRANSACTION, CLOSE_NO_FRAUD (all auto).",
+    "written_to_graph": true,
+    "graph_case_id": "AC-HHF-018"
+  },
+  "evidence_requests": [
+    {
+      "type": "customer_validation",
+      "asked_after_step": 18,
+      "assumed_response": "ASSUMED (simulated): customer confirmed an unusual amount of $34.22 consistent with stated intent"
+    }
+  ],
+  "next_best_actions": {
+    "initial": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a/§6: evidence was requested and the alert is opened as a case even though probability is low (0.10), per §3a's rule to open a case whenever evidence is requested or probability ≥ 0.30 threshold is being tested."
+      },
+      {
+        "action": "VERIFY_WITH_CUSTOMER",
+        "route": "auto",
+        "reason": "R1: a single evidence family (the real-time risk-score alert) with probability 0.10 < 0.70 requires verification before any block, so the cardholder should be asked to confirm the $34.22 online purchase before further action."
+      }
+    ],
+    "final": [
+      {
+        "action": "CREATE_CASE",
+        "route": "auto",
+        "reason": "3a: a case was opened for this evidence request and alert; it is retained on record now that the customer confirmed the transaction."
+      },
+      {
+        "action": "ALLOW_TRANSACTION",
+        "route": "auto",
+        "reason": "R3: the customer confirmed the $34.22 online purchase, so the transaction should proceed without further restriction."
+      },
+      {
+        "action": "CLOSE_NO_FRAUD",
+        "route": "auto",
+        "reason": "R3/§6: the customer's confirmation settles the alert at a legitimate verdict (probability 0.10) with no exposure, so the case is recommended for closure as no fraud."
+      }
+    ],
+    "what_changed": "The assumed customer validation reply (confirm) left the probability at 0.10 and kept the verdict legitimate, adding ALLOW_TRANSACTION, CLOSE_NO_FRAUD, removing VERIFY_WITH_CUSTOMER. Counterfactual: had the customer denied the purchase, R2 would have applied: BLOCK_CARD (L1) and CREATE_CASE."
+  },
+  "sar": {
+    "file": false,
+    "reason": "3a not met: verdict legitimate (fraud not confirmed or strongly suspected), exposure $0.00; no report",
+    "narrative": "",
+    "subjects": [],
+    "total_amount_usd": 0,
+    "activity_dates": []
+  },
+  "stop_reason": "Policy §6 test 2 fired: the assumed customer confirmation settled the question, and even before that reply, probability 0.10 with 2 independent evidence families (memory and history) already met §6 test 1.",
+  "tool_calls": 18,
+  "tokens": 745521,
+  "latency_s": 131.0
+}
